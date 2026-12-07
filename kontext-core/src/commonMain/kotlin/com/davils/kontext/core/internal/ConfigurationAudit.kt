@@ -24,7 +24,7 @@ import com.davils.kontext.core.error.ContainerViolationCodes
 
 internal fun auditOf(input: AuditInput): List<Finding> {
     val scopes = input.scopes
-    val parents = scopes.associate { scope -> scope.key to scope.within }
+    val parents = scopes.associate { (key, within) -> key to within }
     return buildList {
         addAll(moduleFindings(input))
         addAll(definitionFindings(input))
@@ -79,8 +79,8 @@ private fun duplicatesOf(declarations: List<Declaration>, isReplacement: Boolean
     }
     val groups = bound.groupBy(keySelector = { pair -> pair.first }, valueTransform = { pair -> pair.second })
     val conflicting = groups.filter { (address, group) -> hasConflict(address.key, group) }
-    return conflicting.keys.map { address ->
-        val message = "declares ${address.key} ${placeOf(address.owner)} more than once in one profile"
+    return conflicting.keys.map { (owner, key) ->
+        val message = "declares $key ${placeOf(owner)} more than once in one profile"
         Finding(code = ContainerViolationCodes.DUPLICATE_DEFINITION, message = message, isReplacement = isReplacement)
     }
 }

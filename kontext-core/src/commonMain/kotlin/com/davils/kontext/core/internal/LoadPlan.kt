@@ -24,6 +24,6 @@ internal class LoadPlan(private val input: AuditInput) : Validatable {
     val modules: List<Module> = input.modules
 
     override fun ValidationScope.validate() {
-        auditOf(input).forEach { finding -> fail(property = ::modules, message = finding.message, code = finding.code) }
+        auditOf(input).forEach { (code, message) -> fail(property = ::modules, message = message, code = code) }
     }
 }

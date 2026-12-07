@@ -35,7 +35,7 @@ internal class Registry(val declarations: List<Declaration>, scopeDeclarations: 
 
     private val held: Set<Declaration> = declarations.toHashSet()
 
-    val parents: Map<ScopeKey, ScopeKey?> = scopeDeclarations.associate { scope -> scope.key to scope.within }
+    val parents: Map<ScopeKey, ScopeKey?> = scopeDeclarations.associate { (key, within) -> key to within }
     val scopes: Set<ScopeKey> = parents.keys
     val eager: List<Declaration> = declarations.filter { declaration -> declaration.isEager }
     val keys: Set<DefinitionKey> = declarations

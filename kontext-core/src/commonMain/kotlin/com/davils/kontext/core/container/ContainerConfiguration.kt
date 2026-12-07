@@ -199,9 +199,9 @@ public class ContainerConfiguration internal constructor(builder: ContainerBuild
             )
         }
         val findings = auditOf(auditInput())
-        findings.forEach { finding ->
-            val property = ::replacements.takeIf { finding.isReplacement } ?: ::modules
-            fail(property = property, message = finding.message, code = finding.code)
+        findings.forEach { (code, message, isReplacement) ->
+            val property = ::replacements.takeIf { isReplacement } ?: ::modules
+            fail(property = property, message = message, code = code)
         }
     }
 

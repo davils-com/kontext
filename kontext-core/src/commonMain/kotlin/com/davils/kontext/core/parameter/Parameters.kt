@@ -163,7 +163,7 @@ public class Parameters internal constructor(values: List<Parameter>) {
         val requested = typeOf<T>()
         val found = values.filter { parameter -> parameter.matches(requested) { value -> value is T } }
         val isUntypedOnly = found.isEmpty() && isGeneric(requested)
-        if (isUntypedOnly && values.any { parameter -> parameter.type == null && parameter.value is T }) {
+        if (isUntypedOnly && values.any { (value, type) -> type == null && value is T }) {
             throw ParameterException(untyped(requested))
         }
         return found
