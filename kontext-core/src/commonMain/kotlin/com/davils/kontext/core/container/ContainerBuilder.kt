@@ -136,7 +136,7 @@ public class ContainerBuilder internal constructor(
      *
      * @since 1.2.0
      */
-    public var creationRetry: RetryConfig? = inheritedOr<RetryConfig?>(DEFAULT_CREATION_RETRY) { creationRetry }
+    public var creationRetry: RetryConfig? = inheritedOr(DEFAULT_CREATION_RETRY) { creationRetry }
 
     /**
      * The coroutine context of the coroutine scope of the container, such as a dispatcher and a parent job; the

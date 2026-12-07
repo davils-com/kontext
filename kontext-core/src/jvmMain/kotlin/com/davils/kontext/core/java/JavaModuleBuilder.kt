@@ -109,7 +109,7 @@ public class JavaModuleBuilder internal constructor(private val builder: ModuleB
         create: Function<DefinitionContext, T>,
     ): JavaModuleBuilder {
         val key = JavaResolvers.keyOf(type, qualifier)
-        val definition = builder.declareSync<T>(
+        val definition = builder.declareSync(
             key = key,
             lifetime = lifetime,
             create = { checked(type = type, instance = create.apply(this)) },

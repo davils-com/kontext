@@ -81,8 +81,8 @@ public object JavaResolvers {
     @JvmStatic
     @JvmOverloads
     public fun <T : Any> inject(resolver: Resolver, type: Class<T>, qualifier: Qualifier? = null): Supplier<T> {
-        val resolved = lazy { get(resolver, type, qualifier) }
-        return Supplier { resolved.value }
+        val resolved by lazy { get(resolver, type, qualifier) }
+        return Supplier { resolved }
     }
 
     /**
