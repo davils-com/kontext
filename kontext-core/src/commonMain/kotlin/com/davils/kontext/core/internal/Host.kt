@@ -146,7 +146,9 @@ internal abstract class Host(private val guard: Guard) {
     }
 
     private fun forgetPending(declaration: Declaration, creation: Deferred<Any>) {
-        if (pending[declaration] === creation) pending.remove(declaration)
+        if (pending[declaration] === creation) {
+            val _ = pending.remove(declaration)
+        }
     }
 
     private fun storeIfAdmitted(declaration: Declaration, instance: Any): Any {
