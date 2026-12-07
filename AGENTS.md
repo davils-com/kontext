@@ -28,8 +28,8 @@ exports only packages with public API; the runtime lives in `com.davils.kontext.
 exported.
 
 Kontext uses Kore wherever Kore has the building block: `ValidatingBuilder` and `@DavilsDsl`, validation and violation
-codes, `SafeText`, `immutableList()`, `contained { }` and the `Davils*` annotations. Never write a second version of
-something Kore has.
+codes, `SafeText`, `immutableList()`, `isolated { }`, `attempted { }` and the `Davils*` annotations. Never write a
+second version of something Kore has.
 
 Kontext offers what the dependency injection of kide (`kide-common-di`) offers, without a third-party engine and
 without anything of kide: the live and mock data modes of kide are the generic `Profile`s here, the logger of kide is
@@ -123,9 +123,10 @@ Kontext is built so that a mistake of a caller fails closed.
 - **Limits before work.** Names are bounded by `ContainerLimits.MAX_NAME_LENGTH` before they are matched, and a
   resolution stops at `ContainerLimits.MAX_RESOLUTION_DEPTH` instead of overflowing the stack. A new limit goes into
   `ContainerLimits`, never into a private constant.
-- **Foreign code is contained.** Factories, close functions, close handlers and sinks run inside `contained { }` or
-  `attempted { }` of Kore: a failure becomes a `ResolutionFailure`, a `DisposalFailure` or a rejected event, and a
-  fatal error or a cancellation is never swallowed.
+- **Foreign code is contained.** Factories, close handlers, sinks and other foreign code that cannot suspend run
+  inside `isolated { }` of Kore, suspending factories and close functions inside `attempted { }`: a failure becomes a
+  `ResolutionFailure`, a `DisposalFailure` or a rejected event, a fatal error is never swallowed, and only the
+  cancellation of the calling coroutine itself passes on.
 - **Escape untrusted text exactly once, at the sink.** A refused name is shown through `SafeText` of Kore.
 - **No side effects of its own.** Kontext writes no file, no log and no standard stream; what it reports goes to the
   `ContainerSink`, the meter registry, the tracer and the event bus the caller configures.

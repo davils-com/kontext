@@ -31,7 +31,7 @@ Trivy, the standards audit and the Kreate assurance gate. A pull request is only
 
 Everything a caller declares and everything its factories, close functions and sinks do may be hostile or broken. A
 change checks its input against `ContainerLimits` before the work grows with it, runs foreign code only inside
-`contained { }` or `attempted { }`, shows untrusted text only through `SafeText`, writes nothing itself and fails
+`isolated { }` or `attempted { }`, shows untrusted text only through `SafeText`, writes nothing itself and fails
 closed. It ships with tests for every new failure path.
 
 ### The public API is a gate
