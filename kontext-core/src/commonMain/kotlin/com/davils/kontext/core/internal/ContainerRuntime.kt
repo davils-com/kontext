@@ -147,7 +147,11 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
         val order = scope?.searchOrder().orEmpty()
         val scoped = order.flatMap { link -> snapshot.all(link.key, type).map { found -> Located(this, link, found) } }
         val root = snapshot.all(null, type).map { found -> Located(this, this, found) }
-        return scoped + root + parent?.locateAll(null, type).orEmpty()
+        return buildList {
+            addAll(scoped)
+            addAll(root)
+            addAll(parent?.locateAll(null, type).orEmpty())
+        }
     }
 
     fun fallback(key: DefinitionKey, resolver: Resolver, path: List<DefinitionKey>): Any? {
@@ -338,7 +342,11 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
         seal()
         job.cancel()
         ready.completeExceptionally(ContainerClosedException(name))
-        return childFailures + scopeFailures + disposals.drain()
+        return buildList {
+            addAll(childFailures)
+            addAll(scopeFailures)
+            addAll(disposals.drain())
+        }
     }
 
     private suspend fun notifyClosing() {

@@ -218,7 +218,12 @@ public class ContainerConfiguration internal constructor(builder: ContainerBuild
         val replacing = replacing().filter { declaration -> declaration.appliesTo(profile) }
         val kept = declared().filterNot { declaration -> replacing.any { other -> other.conflictsWith(declaration) } }
         val builtIn = listOfNotNull(profileDeclaration(profile).takeIf { parent?.profile != profile })
-        return (builtIn + kept + replacing).filter { declaration -> declaration.appliesTo(profile) }
+        val candidates = buildList {
+            addAll(builtIn)
+            addAll(kept)
+            addAll(replacing)
+        }
+        return candidates.filter { declaration -> declaration.appliesTo(profile) }
     }
 
     internal fun auditInput(): AuditInput = AuditInput(
