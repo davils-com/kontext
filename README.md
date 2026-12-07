@@ -20,7 +20,7 @@ published under the [Apache License 2.0](LICENSE).
 | `kontext-testing` | `com.davils:kontext-testing` | Test containers, declared fakes, recording and failing sinks |
 | `kontext-bom` | `com.davils:kontext-bom` | The bill of materials of every module |
 
-Every published module is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On
+Every published module is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.5 or newer. On
 the JVM it requires JDK 25 and is a named Java module, such as `com.davils.kontext.core`.
 
 ## Installation
