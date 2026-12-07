@@ -157,6 +157,12 @@ class VerificationTest : FunSpec({
         reason.toString() shouldBe "Unopenable(request, The container already holds 1 open scopes)"
     }
 
+    test("describes a scope that cannot be opened for a reason without a message") {
+        val reason = VerificationReason.Unopenable(scope = REQUEST, cause = IllegalStateException(null as String?))
+
+        reason.toString() shouldBe "Unopenable(request, )"
+    }
+
     test("reports an outermost scope that the scope limit refuses") {
         val failed = verify {
             scopeLimit = 1

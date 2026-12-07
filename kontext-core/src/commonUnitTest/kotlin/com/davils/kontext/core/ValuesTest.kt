@@ -83,6 +83,20 @@ class ValuesTest : FunSpec({
             plain.toString() shouldBe typeOf<Greeter>().toString()
             qualified.toString() shouldBe "${typeOf<Greeter>()}@english"
         }
+
+        test("tell apart nullable types and star projections") {
+            val nullable = DefinitionKey(typeOf<Greeter?>(), null)
+            val starred = DefinitionKey(typeOf<List<*>>(), null)
+            val projected = DefinitionKey(typeOf<List<Greeter>>(), null)
+
+            nullable shouldBe DefinitionKey(typeOf<Greeter?>(), null)
+            nullable.hashCode() shouldBe DefinitionKey(typeOf<Greeter?>(), null).hashCode()
+            nullable shouldNotBe DefinitionKey(typeOf<Greeter>(), null)
+            starred shouldBe DefinitionKey(typeOf<List<*>>(), null)
+            starred.hashCode() shouldBe DefinitionKey(typeOf<List<*>>(), null).hashCode()
+            starred shouldNotBe projected
+            projected shouldNotBe starred
+        }
     }
 
     context("declarations") {

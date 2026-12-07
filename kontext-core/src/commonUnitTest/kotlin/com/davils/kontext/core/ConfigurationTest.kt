@@ -326,6 +326,13 @@ class ConfigurationTest : FunSpec({
                 ContainerViolationCodes.UNKNOWN_REPLACEMENT,
             )
         }
+
+        test("refuse a replacement whose profiles never meet those of the definition") {
+            violationsOf {
+                modules(module("live") { variant(LIVE) { single<Greeter> { EnglishGreeter() } } })
+                replace(module("fake") { variant(MOCK) { single<Greeter> { GermanGreeter() } } })
+            } shouldContainExactly listOf(ContainerViolationCodes.UNKNOWN_REPLACEMENT)
+        }
     }
 
     context("builder") {
