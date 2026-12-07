@@ -10,10 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Kontext is built with Kotlin 2.5.0, Kreate 5.7.2 and the pipeline of kotlin-workflow 1.2.3**, pinned to its released
-  commit `b6ae92e7f0d4411b963b966f374ac6a230a1a260`, on Gradle 9.9.3. Every module is compiled with language and API
-  version 2.5, which the progressive mode requires of the newest compiler, so a consumer needs a Kotlin compiler that
-  reads the metadata of Kotlin 2.5. The Wasm tests run on Node.js 24.22.1, the version Kotlin 2.5.0 brings, verified
-  against the `SHASUMS256.txt` of Node.js for every platform.
+  commit `b6ae92e7f0d4411b963b966f374ac6a230a1a260`, on Gradle 9.9.3. Every module is compiled with language version
+  2.5, which the progressive mode requires of the newest compiler, so a consumer needs a Kotlin compiler that reads the
+  metadata of Kotlin 2.5, and with API version 2.4, at which an exhaustive `when` keeps the fallback that the coverage
+  engine recognises instead of the `throwNoWhenBranchMatchedException` of API version 2.5. The Wasm tests run on Node.js
+  24.22.1, the version Kotlin 2.5.0 brings, verified against the `SHASUMS256.txt` of Node.js for every platform.
 - **Built on Kore 3.2.0, konfetti 2.0.0, kollect 2.0.0, Knot 3.0.0, kaml 1.1.2, krypt 1.2.1, kheck 2.0.0,
   kontinuity 2.0.0 and Konnect 1.2.1**, with kotlinx-coroutines 1.11.0.
 - **Foreign code that does not suspend runs through `isolated` of Kore.** Kore 3 removed `contained`. A factory, a
