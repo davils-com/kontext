@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.3.1 - 2026-12-07
+
+### Changed
+
+- **Kontext is built with Kotlin 2.5.0, Kreate 5.7.2 and the pipeline of kotlin-workflow 1.2.3**, pinned to its released
+  commit `b6ae92e7f0d4411b963b966f374ac6a230a1a260`, on Gradle 9.9.3. Every module is compiled with language and API
+  version 2.5, which the progressive mode requires of the newest compiler, so a consumer needs a Kotlin compiler that
+  reads the metadata of Kotlin 2.5. The Wasm tests run on Node.js 24.22.1, the version Kotlin 2.5.0 brings, verified
+  against the `SHASUMS256.txt` of Node.js for every platform.
+- **Built on Kore 3.2.0, konfetti 2.0.0, kollect 2.0.0, Knot 3.0.0, kaml 1.1.2, krypt 1.2.1, kheck 2.0.0,
+  kontinuity 2.0.0 and Konnect 1.2.1**, with kotlinx-coroutines 1.11.0.
+- **Foreign code that does not suspend runs through `isolated` of Kore.** Kore 3 removed `contained`. A factory, a
+  close handler, a sink, a property source, a converter, a retention, a fallback, the tracer and the hooks and name of
+  an extension still fail as before, but a `CancellationException` that such code throws is now contained as its
+  failure instead of ending the calling coroutine silently. Awaiting the loading of the modules runs through
+  `attempted`, which passes on only the cancellation of the calling coroutine.
+- **Kontext takes part in the local development of Kreate.** Both settings files apply the settings plugin of Kreate
+  and hand its local repository to the `exclusiveContent` of `com.davils`, so a build that `kreateLocalPublish`
+  installed replaces a released one while local mode is on. `gradle/verification-metadata.xml` admits such builds by
+  the one trust rule for `-local-SNAPSHOT` versions, which the pipeline removes before every CI build.
+- **The code is free of the new warnings of Kotlin 2.5.0.** The telemetry counts a rejected event without an unused
+  result, and the tests keep the state their lambdas write in fixtures, because Kotlin 2.5.0 reports a local `var` of
+  a spec initializer as never written. The API of every module is unchanged from 1.3.0.
+
 ## 1.3.0 - 2026-11-27
 
 ### Added
