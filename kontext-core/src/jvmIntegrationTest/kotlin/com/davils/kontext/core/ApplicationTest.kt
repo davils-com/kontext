@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kontext.core
 
 import com.davils.kollect.core.meterRegistry
@@ -30,7 +28,6 @@ import com.davils.kontext.core.verify.Verification
 import com.davils.kontext.testing.RecordingContainerSink
 import com.davils.kontext.testing.TestProfiles
 import com.davils.kontext.testing.testContainer
-import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf

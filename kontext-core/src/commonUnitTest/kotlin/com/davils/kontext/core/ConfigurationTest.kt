@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kontext.core
 
 import com.davils.kontext.core.container.ContainerBuilder
@@ -32,7 +30,6 @@ import com.davils.kontext.core.fixture.PAGE
 import com.davils.kontext.core.fixture.REQUEST
 import com.davils.kontext.core.fixture.SESSION
 import com.davils.kontext.core.fixture.containerOf
-import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.assertions.throwables.shouldThrow

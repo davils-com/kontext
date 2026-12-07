@@ -76,8 +76,8 @@ class JavaInteropTest : FunSpec({
         val first = EnglishGreeter()
         val second = EnglishGreeter()
         val declared = JavaModules.module("java") { builder ->
-            builder.single(EnglishGreeter::class.java, FIRST, Function { first })
-            builder.single(EnglishGreeter::class.java, SECOND, Function { second })
+            builder.single(EnglishGreeter::class.java, FIRST) { first }
+            builder.single(EnglishGreeter::class.java, SECOND) { second }
             builder.bind(EnglishGreeter::class.java, Greeter::class.java, SECOND)
             builder.bind(
                 type = EnglishGreeter::class.java,

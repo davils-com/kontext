@@ -27,6 +27,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val CALLERS: Int = 64
 private const val THREADS: Int = 8
@@ -46,7 +47,7 @@ class AsyncConcurrencyTest : FunSpec({
             modules(
                 module("app") {
                     singleAsync {
-                        delay(CREATION_MILLIS)
+                        delay(CREATION_MILLIS.milliseconds)
                         Counted(counter)
                     }
                 },

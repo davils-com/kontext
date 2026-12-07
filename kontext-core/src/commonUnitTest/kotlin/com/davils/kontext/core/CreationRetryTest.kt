@@ -23,12 +23,10 @@ import com.davils.kontext.core.fixture.EnglishGreeter
 import com.davils.kontext.core.fixture.Greeter
 import com.davils.kontext.core.fixture.containerOf
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-@OptIn(ExperimentalKotest::class)
 class CreationRetryTest : FunSpec({
     coroutineTestScope = true
 
