@@ -19,7 +19,7 @@ package com.davils.kontext.core.internal
 import com.davils.kontext.core.DefinitionKey
 import com.davils.kontext.core.definition.Declaration
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -164,7 +164,7 @@ internal abstract class Host(private val guard: Guard) {
     }
 
     private fun keeps(declaration: Declaration, held: Held): Boolean {
-        val isKept = contained { declaration.retention.keeps(held.created.elapsedNow()) }.getOrDefault(false)
+        val isKept = isolated { declaration.retention.keeps(held.created.elapsedNow()) }.getOrDefault(false)
         if (isKept) return true
         instances.remove(declaration)
         expire(held)

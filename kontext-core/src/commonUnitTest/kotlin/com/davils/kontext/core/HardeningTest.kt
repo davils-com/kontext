@@ -35,6 +35,7 @@ import com.davils.kontext.core.fixture.Request
 import com.davils.kontext.core.fixture.Resource
 import com.davils.kontext.core.fixture.SESSION
 import com.davils.kontext.core.fixture.Service
+import com.davils.kontext.core.fixture.Slot
 import com.davils.kontext.core.fixture.containerOf
 import com.davils.kontext.core.observe.ContainerEvent
 import com.davils.kontext.testing.RecordingContainerSink
@@ -84,7 +85,7 @@ class HardeningTest : FunSpec({
             val container = containerOf(
                 module("app") {
                     single { Chicken(get()) }
-                    single { Egg(getLazy()).also { egg -> egg.chicken.value } }
+                    single { Egg(getLazy()).also { egg -> val _ = egg.chicken.value } }
                 },
             )
 
@@ -97,7 +98,7 @@ class HardeningTest : FunSpec({
             val container = containerOf(
                 module("app") {
                     factory { Chicken(get()) }
-                    factory { Egg(getLazy()).also { egg -> egg.chicken.value } }
+                    factory { Egg(getLazy()).also { egg -> val _ = egg.chicken.value } }
                 },
             )
 
@@ -107,11 +108,11 @@ class HardeningTest : FunSpec({
         }
 
         test("a sink that resolves what failed does not recurse") {
-            var self: Container? = null
+            val self = Slot<Container>()
             val container = containerOf(module("app") {}) {
-                sink = { event -> if (event is ContainerEvent.ResolutionFailed) self?.get<Service>() }
+                sink = { event -> if (event is ContainerEvent.ResolutionFailed) self.value?.get<Service>() }
             }
-            self = container
+            self.value = container
 
             shouldThrow<ResolutionException> { container.get<Service>() }
 
@@ -182,17 +183,17 @@ class HardeningTest : FunSpec({
         }
 
         test("a close function closing its own container does not wait for itself") {
-            var self: Container? = null
-            var nested: CloseReport? = null
+            val self = Slot<Container>()
+            val nested = Slot<CloseReport>()
             val container = containerOf(
                 module("app") {
-                    single(eager = true, close = { _: Journal -> nested = self?.close() }) { Journal() }
+                    single(eager = true, close = { _: Journal -> nested.value = self.value?.close() }) { Journal() }
                 },
             )
-            self = container
+            self.value = container
 
             container.close().isClean shouldBe true
-            nested shouldBe CloseReport.AlreadyClosed
+            nested.value shouldBe CloseReport.AlreadyClosed
         }
 
         test("a broken tracer and a broken extension leave start and close intact") {
@@ -253,15 +254,15 @@ class HardeningTest : FunSpec({
 
     context("closed hosts") {
         test("a close function resolving a single nobody created yet fails instead of leaking it") {
-            var self: Container? = null
+            val self = Slot<Container>()
             val journal = Journal()
             val container = containerOf(
                 module("app") {
-                    single(eager = true, close = { _: Journal -> self?.get<Resource>() }) { Journal() }
+                    single(eager = true, close = { _: Journal -> self.value?.get<Resource>() }) { Journal() }
                     single(close = { resource: Resource -> resource.close() }) { Resource(FIRST, journal) }
                 },
             )
-            self = container
+            self.value = container
 
             val report = container.close()
 
@@ -270,14 +271,14 @@ class HardeningTest : FunSpec({
         }
 
         test("a factory a close function resolves after the seal fails as closed") {
-            var self: Container? = null
+            val self = Slot<Container>()
             val container = containerOf(
                 module("app") {
-                    single(eager = true, close = { _: Journal -> self?.get<Request>() }) { Journal() }
+                    single(eager = true, close = { _: Journal -> self.value?.get<Request>() }) { Journal() }
                     factory { Request(FIRST) }
                 },
             )
-            self = container
+            self.value = container
 
             container.close().failures.size shouldBe 1
         }
@@ -310,14 +311,14 @@ class HardeningTest : FunSpec({
         }
 
         test("a suspending single a close function awaits after the seal fails as closed") {
-            var self: Container? = null
+            val self = Slot<Container>()
             val container = containerOf(
                 module("app") {
-                    single(eager = true, close = { _: Journal -> self?.await<Request>() }) { Journal() }
+                    single(eager = true, close = { _: Journal -> self.value?.await<Request>() }) { Journal() }
                     singleAsync { Request(FIRST) }
                 },
             )
-            self = container
+            self.value = container
 
             container.close().failures.size shouldBe 1
         }

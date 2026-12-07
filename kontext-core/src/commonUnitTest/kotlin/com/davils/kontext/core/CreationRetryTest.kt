@@ -18,6 +18,7 @@ package com.davils.kontext.core
 
 import com.davils.kontext.core.container.ContainerBuilder
 import com.davils.kontext.core.error.ResolutionException
+import com.davils.kontext.core.fixture.Counter
 import com.davils.kontext.core.fixture.EnglishGreeter
 import com.davils.kontext.core.fixture.Greeter
 import com.davils.kontext.core.fixture.containerOf
@@ -32,12 +33,12 @@ class CreationRetryTest : FunSpec({
     coroutineTestScope = true
 
     test("a suspending single whose creation throws is created again by the default retry") {
-        var calls = 0
+        val calls = Counter()
         val container = containerOf(
             module("app") {
                 singleAsync<Greeter> {
-                    calls += 1
-                    check(calls >= ContainerBuilder.DEFAULT_CREATION_RETRY.maxAttempts) { "not up yet" }
+                    calls.increment()
+                    check(calls.count >= ContainerBuilder.DEFAULT_CREATION_RETRY.maxAttempts) { "not up yet" }
                     EnglishGreeter()
                 }
             },
@@ -45,15 +46,15 @@ class CreationRetryTest : FunSpec({
 
         container.await<Greeter>().shouldBeInstanceOf<EnglishGreeter>()
 
-        calls shouldBe ContainerBuilder.DEFAULT_CREATION_RETRY.maxAttempts
+        calls.count shouldBe ContainerBuilder.DEFAULT_CREATION_RETRY.maxAttempts
     }
 
     test("a creation that keeps failing fails once the attempts are used up") {
-        var calls = 0
+        val calls = Counter()
         val container = containerOf(
             module("app") {
                 singleAsync<Greeter> {
-                    calls += 1
+                    calls.increment()
                     error("down")
                 }
             },
@@ -61,15 +62,15 @@ class CreationRetryTest : FunSpec({
 
         shouldThrow<ResolutionException> { container.await<Greeter>() }
 
-        calls shouldBe ContainerBuilder.DEFAULT_CREATION_RETRY.maxAttempts
+        calls.count shouldBe ContainerBuilder.DEFAULT_CREATION_RETRY.maxAttempts
     }
 
     test("a missing definition is never created again") {
-        var calls = 0
+        val calls = Counter()
         val container = containerOf(
             module("app") {
                 singleAsync<Greeter> {
-                    calls += 1
+                    calls.increment()
                     get<String>()
                     EnglishGreeter()
                 }
@@ -78,15 +79,15 @@ class CreationRetryTest : FunSpec({
 
         shouldThrow<ResolutionException> { container.await<Greeter>() }
 
-        calls shouldBe 1
+        calls.count shouldBe 1
     }
 
     test("a container without a retry creates once") {
-        var calls = 0
+        val calls = Counter()
         val container = containerOf(
             module("app") {
                 singleAsync<Greeter> {
-                    calls += 1
+                    calls.increment()
                     error("down")
                 }
             },
@@ -94,7 +95,7 @@ class CreationRetryTest : FunSpec({
 
         shouldThrow<ResolutionException> { container.await<Greeter>() }
 
-        calls shouldBe 1
+        calls.count shouldBe 1
         container.resilience().meters shouldBe null
     }
 })

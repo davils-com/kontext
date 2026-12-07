@@ -19,6 +19,7 @@ package com.davils.kontext.core
 import com.davils.kontext.core.error.ResolutionException
 import com.davils.kontext.core.error.ResolutionFailure
 import com.davils.kontext.core.extension.Retention
+import com.davils.kontext.core.fixture.Counter
 import com.davils.kontext.core.fixture.EnglishGreeter
 import com.davils.kontext.core.fixture.Failing
 import com.davils.kontext.core.fixture.GermanGreeter
@@ -121,15 +122,15 @@ class ExtensionsTest : FunSpec({
             val time = TestTimeSource()
             val journal = Journal()
             val context = currentCoroutineContext()
-            var count = 0
+            val created = Counter()
             val container = containerOf(
                 module("app") {
                     single(
                         retention = Retention.expireAfter(1.minutes),
                         close = { resource: Resource -> resource.close() },
                     ) {
-                        count++
-                        Resource("r$count", journal)
+                        created.increment()
+                        Resource("r${created.count}", journal)
                     }
                     scope(REQUEST) { scoped(retention = Retention.FOREVER) { 1 } }
                 },

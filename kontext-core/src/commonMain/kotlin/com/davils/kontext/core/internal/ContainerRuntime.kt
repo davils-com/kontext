@@ -39,7 +39,7 @@ import com.davils.kontext.core.error.ResolutionFailure
 import com.davils.kontext.core.extension.ContainerExtension
 import com.davils.kontext.core.parameter.Parameters
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
@@ -125,7 +125,7 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
     }
 
     suspend fun awaitLoaded() {
-        contained { ready.await() }
+        attempted { ready.await() }
     }
 
     suspend fun awaitReady() {
@@ -151,7 +151,7 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
     }
 
     fun fallback(key: DefinitionKey, resolver: Resolver, path: List<DefinitionKey>): Any? {
-        val supplied = contained {
+        val supplied = isolated {
             configuration.fallbacks.firstNotNullOfOrNull { fallback ->
                 fallback.resolve(
                     key,
@@ -173,7 +173,7 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
             parameters = parameters,
         )
         val mark = timeSource.markNow()
-        val produced = contained { context.create() }
+        val produced = isolated { context.create() }
         val instance = produced.getOrElse { cause ->
             throw wrapped(
                 located.declaration.key,
@@ -257,7 +257,7 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
             }
             telemetry.closed(failures = failures.size, elapsed = mark.elapsedNow())
             parent?.released(this)
-            handlers.forEach { handler -> contained { handler() } }
+            handlers.forEach { handler -> isolated { handler() } }
             return CloseReport.Closed(failures)
         } finally {
             closure.complete(Unit)
@@ -353,9 +353,9 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
         }
     }
 
-    inline fun notifyExtensions(phase: ExtensionPhase, hook: (ContainerExtension) -> Unit) {
+    inline fun notifyExtensions(phase: ExtensionPhase, crossinline hook: (ContainerExtension) -> Unit) {
         configuration.extensions.forEach { extension ->
-            val outcome = contained { hook(extension) }
+            val outcome = isolated { hook(extension) }
             if (outcome.isFailure) telemetry.extensionFailed(extension = nameOf(extension), phase = phase.label)
         }
     }
@@ -371,7 +371,7 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
 }
 
 internal fun nameOf(extension: ContainerExtension): String {
-    val name = contained { extension.name }.getOrDefault(UNNAMED_EXTENSION)
+    val name = isolated { extension.name }.getOrDefault(UNNAMED_EXTENSION)
     return name.take(ContainerLimits.MAX_NAME_LENGTH)
 }
 

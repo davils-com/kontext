@@ -33,7 +33,7 @@ import com.davils.kontext.core.definition.Lifetime
 import com.davils.kontext.core.error.ResolutionFailure
 import com.davils.kontext.core.observe.ContainerEvent
 import com.davils.kontext.core.observe.ContainerSink
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Duration
 
 private const val EVENT_CAPACITY: Int = 64
@@ -147,7 +148,7 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
     }
 
     fun spanOf(operation: String): Span? {
-        val started = contained {
+        val started = isolated {
             val span = configuration.tracer.start(operation)
             span.attribute(key = CONTAINER_ATTRIBUTE, value = container.value)
             span.attribute(key = PROFILE_ATTRIBUTE, value = configuration.profile.value)
@@ -157,7 +158,7 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
     }
 
     fun ended(span: Span, outcome: SpanOutcome) {
-        contained { span.end(outcome) }
+        isolated { span.end(outcome) }
     }
 
     private inline fun emit(event: () -> ContainerEvent) {
@@ -171,7 +172,7 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
     }
 
     private fun deliver(target: ContainerSink, event: ContainerEvent) {
-        val delivered = reentry.outermost { contained { target.record(event) } }
+        val delivered = reentry.outermost { isolated { target.record(event) } }
         val isDelivered = delivered?.isSuccess == true
         if (!isDelivered) reject()
     }
@@ -183,7 +184,7 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
     }
 
     private fun reject() {
-        rejections.addAndFetch(1L)
+        rejections += 1L
         meters?.rejected()
     }
 

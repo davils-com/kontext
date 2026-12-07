@@ -26,7 +26,7 @@ import com.davils.kontext.core.container.CloseReport
 import com.davils.kontext.core.container.DisposalFailure
 import com.davils.kontext.core.error.ScopeSeedException
 import com.davils.kontext.core.parameter.Parameters
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CompletableJob
@@ -148,7 +148,7 @@ internal class ScopeRuntime(
         } finally {
             detach()
             val handlers = locked { closeHandlers.toList().also { closeHandlers.clear() } }
-            handlers.forEach { handler -> contained { handler() } }
+            handlers.forEach { handler -> isolated { handler() } }
             runtime.scopes.closed(this, failures.size)
             closure.complete(Unit)
         }

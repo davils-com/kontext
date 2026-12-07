@@ -20,17 +20,17 @@ import com.davils.kontext.core.property.PropertyException
 import com.davils.kontext.core.property.PropertyKey
 import com.davils.kontext.core.property.PropertySource
 import com.davils.kore.core.arguments.conversion.Converter
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 
 internal class Properties(private val sources: List<PropertySource>) {
     fun raw(key: PropertyKey): String? {
-        val read = contained { sources.asReversed().firstNotNullOfOrNull { source -> source.valueOf(key) } }
+        val read = isolated { sources.asReversed().firstNotNullOfOrNull { source -> source.valueOf(key) } }
         return read.getOrElse { cause -> throw PropertyException(key, "The source of the property $key failed", cause) }
     }
 
     fun <T> converted(key: PropertyKey, converter: Converter<T>): T? {
         val raw = raw(key) ?: return null
-        val converted = contained { converter.convert(raw) }
+        val converted = isolated { converter.convert(raw) }
         return converted.getOrElse {
             throw PropertyException(
                 key,
