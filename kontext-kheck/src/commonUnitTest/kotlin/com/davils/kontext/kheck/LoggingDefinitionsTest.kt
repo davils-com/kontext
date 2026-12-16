@@ -16,7 +16,6 @@
 
 package com.davils.kontext.kheck
 
-import com.davils.kheck.api.info
 import com.davils.kheck.core.Logging
 import com.davils.kheck.core.sink.custom.sink
 import com.davils.konfetti.core.eventBus
@@ -26,6 +25,7 @@ import com.davils.kontext.core.module
 import com.davils.kontext.kheck.fixture.Payments
 import com.davils.kontext.kheck.fixture.RecordingLogSink
 import com.davils.kontext.kheck.fixture.StuckLogSink
+import com.davils.kore.kheck.info
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe

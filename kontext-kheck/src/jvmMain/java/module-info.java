@@ -18,7 +18,7 @@
 module com.davils.kontext.kheck {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kontext.core;
-    requires com.davils.kheck.api;
+    requires com.davils.kore.kheck;
     requires com.davils.kheck.core;
 
     exports com.davils.kontext.kheck;

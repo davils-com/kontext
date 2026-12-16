@@ -16,10 +16,10 @@
 
 package com.davils.kontext.kheck
 
-import com.davils.kheck.api.Logger
 import com.davils.kheck.core.Logging
 import com.davils.kontext.core.Qualifier
 import com.davils.kontext.core.Resolver
+import com.davils.kore.kheck.Logger
 
 /**
  * Returns the logger of [name] from the [Logging] the container declares with [qualifier]; the same name returns the

@@ -27,6 +27,6 @@ kreate {
 
 dependencies {
     commonMainApi(project(":kontext-core"))
-    commonMainApi(libs.kheck.api)
+    commonMainApi(libs.kore.kheck)
     commonMainApi(libs.kheck.core)
 }
