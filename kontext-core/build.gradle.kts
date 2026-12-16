@@ -40,6 +40,9 @@ dependencies {
 val testConfigurations: Set<String> = setOf(
     "commonUnitTestImplementation",
     "wasmJsTestImplementation",
+    "linuxX64TestImplementation",
+    "macosArm64TestImplementation",
+    "mingwX64TestImplementation",
     "jvmIntegrationTestImplementation",
 )
 
