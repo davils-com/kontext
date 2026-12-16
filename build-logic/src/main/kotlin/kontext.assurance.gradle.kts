@@ -90,11 +90,9 @@ kreate {
                 ":",
                 ":kontext-core",
                 ":kontext-environment",
-                ":kontext-shutdown",
                 ":kontext-kaml",
                 ":kontext-krypt",
                 ":kontext-kheck",
-                ":kontext-failure",
                 ":kontext-testing",
                 ":kontext-benchmark",
             )

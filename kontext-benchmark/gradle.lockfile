@@ -3,8 +3,14 @@
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :kontext-benchmark:dependencies --write-locks
 at.yawk.lz4:lz4-java:1.16.0=detekt,detektPlugins
+com.davils:knot-failure-jvm:4.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
+com.davils:knot-failure:4.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
+com.davils:knot-shutdown-jvm:4.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
+com.davils:knot-shutdown:4.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
 com.davils:kollect-core-jvm:3.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
 com.davils:kollect-core:3.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
+com.davils:kollect-otlp-jvm:3.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
+com.davils:kollect-otlp:3.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath
 com.davils:konfetti-core-jvm:2.1.1=benchmarksCompileClasspath,benchmarksRuntimeClasspath
 com.davils:konfetti-core:2.1.1=benchmarksCompileClasspath,benchmarksRuntimeClasspath
 com.davils:konnect-core-jvm:2.0.0=benchmarksCompileClasspath,benchmarksRuntimeClasspath

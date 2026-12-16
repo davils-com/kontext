@@ -524,6 +524,13 @@ final class com.davils.kontext.core.property/PropertyException : kotlin/IllegalS
         final fun <get-key>(): com.davils.kontext.core.property/PropertyKey // com.davils.kontext.core.property/PropertyException.key.<get-key>|<get-key>(){}[0]
 }
 
+final class com.davils.kontext.core.shutdown/ContainerCloseException : kotlin/IllegalStateException { // com.davils.kontext.core.shutdown/ContainerCloseException|null[0]
+    final val container // com.davils.kontext.core.shutdown/ContainerCloseException.container|{}container[0]
+        final fun <get-container>(): com.davils.kontext.core/ContainerName // com.davils.kontext.core.shutdown/ContainerCloseException.container.<get-container>|<get-container>(){}[0]
+    final val failures // com.davils.kontext.core.shutdown/ContainerCloseException.failures|{}failures[0]
+        final fun <get-failures>(): kotlin.collections/List<com.davils.kontext.core.container/DisposalFailure> // com.davils.kontext.core.shutdown/ContainerCloseException.failures.<get-failures>|<get-failures>(){}[0]
+}
+
 final class com.davils.kontext.core.verify/VerificationProblem { // com.davils.kontext.core.verify/VerificationProblem|null[0]
     final val profile // com.davils.kontext.core.verify/VerificationProblem.profile|{}profile[0]
         final fun <get-profile>(): com.davils.kontext.core/Profile // com.davils.kontext.core.verify/VerificationProblem.profile.<get-profile>|<get-profile>(){}[0]
@@ -972,6 +979,12 @@ final object com.davils.kontext.core/ContainerLimits { // com.davils.kontext.cor
         final fun <get-MAX_RESOLUTION_DEPTH>(): kotlin/Int // com.davils.kontext.core/ContainerLimits.MAX_RESOLUTION_DEPTH.<get-MAX_RESOLUTION_DEPTH>|<get-MAX_RESOLUTION_DEPTH>(){}[0]
 }
 
+final val com.davils.kontext.core.failure/DEFAULT_FAILURE_DRAIN_TIMEOUT // com.davils.kontext.core.failure/DEFAULT_FAILURE_DRAIN_TIMEOUT|{}DEFAULT_FAILURE_DRAIN_TIMEOUT[0]
+    final fun <get-DEFAULT_FAILURE_DRAIN_TIMEOUT>(): kotlin.time/Duration // com.davils.kontext.core.failure/DEFAULT_FAILURE_DRAIN_TIMEOUT.<get-DEFAULT_FAILURE_DRAIN_TIMEOUT>|<get-DEFAULT_FAILURE_DRAIN_TIMEOUT>(){}[0]
+
+final fun (com.davils.knot.shutdown/Shutdown).com.davils.kontext.core.failure/adoptFailures(com.davils.kontext.core/Container, com.davils.kontext.core/Qualifier? = ..., kotlin.time/Duration = ..., kotlin/String = ...): com.davils.knot.shutdown/ShutdownRegistration // com.davils.kontext.core.failure/adoptFailures|adoptFailures@com.davils.knot.shutdown.Shutdown(com.davils.kontext.core.Container;com.davils.kontext.core.Qualifier?;kotlin.time.Duration;kotlin.String){}[0]
+final fun (com.davils.knot.shutdown/Shutdown).com.davils.kontext.core.shutdown/adopt(com.davils.kontext.core/Container, com.davils.knot.shutdown/ShutdownPhase = ...): com.davils.knot.shutdown/ShutdownRegistration // com.davils.kontext.core.shutdown/adopt|adopt@com.davils.knot.shutdown.Shutdown(com.davils.kontext.core.Container;com.davils.knot.shutdown.ShutdownPhase){}[0]
+final fun (com.davils.kontext.core.definition/ModuleBuilder).com.davils.kontext.core.failure/failures(com.davils.kontext.core/Qualifier? = ..., kotlin.time/Duration = ..., kotlin/Function1<com.davils.knot.failure/FailureHandlerBuilder, kotlin/Unit> = ...): com.davils.kontext.core.definition/Definition<com.davils.knot.failure/FailureHandler> // com.davils.kontext.core.failure/failures|failures@com.davils.kontext.core.definition.ModuleBuilder(com.davils.kontext.core.Qualifier?;kotlin.time.Duration;kotlin.Function1<com.davils.knot.failure.FailureHandlerBuilder,kotlin.Unit>){}[0]
 final fun (com.davils.kontext.core.observe/TextSink).com.davils.kontext.core.observe/asContainerSink(com.davils.kontext.core.observe/TextLevel = ...): com.davils.kontext.core.observe/ContainerSink // com.davils.kontext.core.observe/asContainerSink|asContainerSink@com.davils.kontext.core.observe.TextSink(com.davils.kontext.core.observe.TextLevel){}[0]
 final fun (com.davils.kontext.core/Resolver).com.davils.kontext.core.property/ipAddress(kotlin/String): com.davils.konnect.internetprotocol.address/IpAddress // com.davils.kontext.core.property/ipAddress|ipAddress@com.davils.kontext.core.Resolver(kotlin.String){}[0]
 final fun (com.davils.kontext.core/Resolver).com.davils.kontext.core.property/ipAddressOrNull(kotlin/String): com.davils.konnect.internetprotocol.address/IpAddress? // com.davils.kontext.core.property/ipAddressOrNull|ipAddressOrNull@com.davils.kontext.core.Resolver(kotlin.String){}[0]

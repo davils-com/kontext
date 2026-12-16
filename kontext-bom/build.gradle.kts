@@ -28,11 +28,9 @@ dependencies {
     constraints {
         api(project(":kontext-core"))
         api(project(":kontext-environment"))
-        api(project(":kontext-shutdown"))
         api(project(":kontext-kaml"))
         api(project(":kontext-krypt"))
         api(project(":kontext-kheck"))
-        api(project(":kontext-failure"))
         api(project(":kontext-testing"))
     }
 }

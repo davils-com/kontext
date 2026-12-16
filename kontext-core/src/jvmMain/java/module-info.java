@@ -23,6 +23,8 @@ module com.davils.kontext.core {
     requires transitive com.davils.kontinuity.retry;
     requires com.davils.konnect.core;
     requires com.davils.konnect.internetprotocol;
+    requires transitive com.davils.knot.shutdown;
+    requires transitive com.davils.knot.failure;
     requires transitive kotlinx.coroutines.core;
 
     exports com.davils.kontext.core;
@@ -31,10 +33,12 @@ module com.davils.kontext.core {
     exports com.davils.kontext.core.definition;
     exports com.davils.kontext.core.error;
     exports com.davils.kontext.core.extension;
+    exports com.davils.kontext.core.failure;
     exports com.davils.kontext.core.holder;
     exports com.davils.kontext.core.java;
     exports com.davils.kontext.core.observe;
     exports com.davils.kontext.core.parameter;
     exports com.davils.kontext.core.property;
+    exports com.davils.kontext.core.shutdown;
     exports com.davils.kontext.core.verify;
 }

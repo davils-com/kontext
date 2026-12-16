@@ -31,6 +31,8 @@ dependencies {
     commonMainApi(libs.konfetti.core)
     commonMainApi(libs.kontinuity.retry)
     commonMainApi(libs.konnect.internet.protocol)
+    commonMainApi(libs.knot.shutdown)
+    commonMainApi(libs.knot.failure)
     commonMainApi(libs.kotlinx.coroutines.core)
 }
 
