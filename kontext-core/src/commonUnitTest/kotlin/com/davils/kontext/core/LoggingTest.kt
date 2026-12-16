@@ -53,11 +53,19 @@ private val app: Module = module("app") {
 private val CORE: LoggerName = LoggerName("kontext.core")
 private const val SECRET: String = "s3cr3t-value"
 private const val STARTED: String = "The container started"
-private const val SINK_REFUSED: String = "A sink or the event bus of the container refused an event; later refusals are only counted"
+private const val SINK_REFUSED: String =
+    "A sink or the event bus of the container refused an event; later refusals are only counted"
+private const val CREATED: String = "The container created an instance"
+private const val FAILED: String = "A resolution failed"
+private const val CHILD: String = "child"
+private const val EXTRA: String = "extra"
+private const val MODULES: String = "modules"
+private const val ROOT_DEFINITIONS: Long = 3L
 
 private fun RecordingLogger.messages(): List<String> = records.map { record -> record.message }
 
-private fun RecordingLogger.single(message: String): LoggedRecord = records.single { record -> record.message == message }
+private fun RecordingLogger.single(message: String): LoggedRecord =
+    records.single { record -> record.message == message }
 
 private fun LoggedRecord.text(field: String): String? = (fields[field] as? LogValue.Text)?.value
 
@@ -75,10 +83,10 @@ class LoggingTest : FunSpec({
 
             logger.messages().distinct() shouldContainExactlyInAnyOrder listOf(
                 STARTED,
-                "The container created an instance",
+                CREATED,
                 "The container opened a scope",
                 "The container closed a scope",
-                "A resolution failed",
+                FAILED,
                 "The container opened a child",
                 "The container is closing",
                 "The container closed",
@@ -88,14 +96,14 @@ class LoggingTest : FunSpec({
             started.level shouldBe LogLevel.Info
             started.text("container") shouldBe "root"
             started.text("profile") shouldBe Profile.DEFAULT.value
-            started.fields["definitions"] shouldBe LogValue.Integer(3L)
-            val failed = logger.single("A resolution failed")
+            started.fields["definitions"] shouldBe LogValue.Integer(ROOT_DEFINITIONS)
+            val failed = logger.single(FAILED)
             failed.level shouldBe LogLevel.Warn
             failed.text("reason") shouldBe "missing"
             failed.text("key") shouldBe DefinitionKey.of<Int>().toString()
-            val created = logger.records.first { record -> record.message == "The container created an instance" }
+            val created = logger.records.first { record -> record.message == CREATED }
             created.level shouldBe LogLevel.Debug
-            logger.single("The container opened a child").text("child") shouldBe "child"
+            logger.single("The container opened a child").text(CHILD) shouldBe CHILD
         }
 
         test("names loaded and unloaded modules and failing extensions") {
@@ -104,12 +112,12 @@ class LoggingTest : FunSpec({
                 this.logger = logger
                 extensions(Failing())
             }
-            val handle = container.load(module("extra") { single<Greeter> { EnglishGreeter() } }, eager = true)
+            val handle = container.load(module(EXTRA) { single<Greeter> { EnglishGreeter() } }, eager = true)
             handle.unload()
             container.close()
 
-            logger.single("The container loaded modules").text("modules") shouldBe "extra"
-            logger.single("The container unloaded modules").text("modules") shouldBe "extra"
+            logger.single("The container loaded modules").text(MODULES) shouldBe EXTRA
+            logger.single("The container unloaded modules").text(MODULES) shouldBe EXTRA
             logger.records.count { record -> record.message == "An extension of the container failed" } shouldBe 2
         }
 
@@ -157,9 +165,8 @@ class LoggingTest : FunSpec({
 
         test("warns when a container closes with failures") {
             val logger = RecordingLogger()
-            val container = containerOf(module("app") { single<Greeter>(close = { error(SECRET) }) { EnglishGreeter() } }) {
-                this.logger = logger
-            }
+            val failing = module("app") { single<Greeter>(close = { error(SECRET) }) { EnglishGreeter() } }
+            val container = containerOf(failing) { this.logger = logger }
             container.get<Greeter>()
             container.close()
 
@@ -173,7 +180,7 @@ class LoggingTest : FunSpec({
             val child = container.child { }
 
             child.logger("app").name shouldBe LoggerName("app")
-            logger.records.count { record -> record.text("container") == "child" } shouldBe 1
+            logger.records.count { record -> record.text("container") == CHILD } shouldBe 1
             container.close()
         }
     }

@@ -33,6 +33,7 @@ comments:
       - '**/commonUnitTest/**'
       - '**/jvmUnitTest/**'
       - '**/wasmJsTest/**'
+      - '**/nativeTest/**'
       - '**/commonIntegrationTest/**'
       - '**/jvmIntegrationTest/**'
       - '**/benchmarks/**'
@@ -106,22 +107,30 @@ ktlint:
     active: false
 
 potential-bugs:
-  # Tests keep handlers and installations open on purpose, to inspect them after the act.
-  MissingUseCall:
-    active: true
-    excludes: *testSources
   ExitOutsideMain:
     active: true
-  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
-  DontDowncastCollectionTypes:
-    active: true
-    excludes: *testSources
   # Tests included: a test never needs lateinit either.
   LateinitUsage:
     active: true
     excludes: []
   UnnamedParameterUse:
     active: true
+
+coroutines:
+  # The rule asks exceptions with fields to implement CopyableThrowable, an experimental API of kotlinx-coroutines,
+  # and AGENTS.md keeps experimental API out of every public signature. The fields carry the typed failure.
+  MissingStackTraceRecoverable:
+    active: false
+
+standard-library:
+  # Tests keep handlers and installations open on purpose, to inspect them after the act.
+  MissingUseCall:
+    active: true
+    excludes: *testSources
+  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
+  DontDowncastCollectionTypes:
+    active: true
+    excludes: *testSources
 
 style:
   ForbiddenComment:

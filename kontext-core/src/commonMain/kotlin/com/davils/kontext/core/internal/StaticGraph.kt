@@ -74,14 +74,20 @@ internal class StaticGraph(private val registry: Registry) {
 
     private fun failureOf(declaration: Declaration, dependency: DefinitionKey, match: Match?): ResolutionFailure? =
         when (match) {
-            null -> ResolutionFailure.Missing(dependency, listOf(declaration.key))
+            null -> {
+                ResolutionFailure.Missing(dependency, listOf(declaration.key))
+            }
 
-            is Match.Found -> null
+            is Match.Found -> {
+                null
+            }
 
-            is Match.Many -> ResolutionFailure.Ambiguous(
-                key = dependency,
-                candidates = match.candidates.map { candidate -> candidate.key },
-                path = listOf(declaration.key),
-            )
+            is Match.Many -> {
+                ResolutionFailure.Ambiguous(
+                    key = dependency,
+                    candidates = match.candidates.map { candidate -> candidate.key },
+                    path = listOf(declaration.key),
+                )
+            }
         }
 }

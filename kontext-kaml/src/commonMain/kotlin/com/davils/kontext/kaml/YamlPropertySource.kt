@@ -95,15 +95,19 @@ public class YamlPropertySource private constructor(private val values: OrderedM
 
         private fun flatten(node: YamlNode, key: String, into: OrderedMap<String, String>) {
             when (node) {
-                is YamlNode.Scalar -> scalar(node = node, key = key, into = into)
-
-                is YamlNode.Mapping -> node.entries.forEach { entry ->
-                    flatten(node = entry.value, key = "$key$SEPARATOR${nameOf(entry.key)}", into = into)
+                is YamlNode.Scalar -> {
+                    scalar(node = node, key = key, into = into)
                 }
 
-                is YamlNode.Sequence -> throw IllegalArgumentException(
-                    "A sequence is no property, but ${SafeText.quoted(key)} holds one",
-                )
+                is YamlNode.Mapping -> {
+                    node.entries.forEach { entry ->
+                        flatten(node = entry.value, key = "$key$SEPARATOR${nameOf(entry.key)}", into = into)
+                    }
+                }
+
+                is YamlNode.Sequence -> {
+                    throw IllegalArgumentException("A sequence is no property, but ${SafeText.quoted(key)} holds one")
+                }
             }
         }
 

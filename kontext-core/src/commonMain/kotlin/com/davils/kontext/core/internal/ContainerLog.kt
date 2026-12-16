@@ -48,7 +48,7 @@ internal class ContainerLog(
     private val failed: () -> Unit,
 ) {
     private val logger: Logger = isolated { root.child(LOGGER) }.getOrDefault(Logger.None)
-    private val isSinkFailureLogged = AtomicBoolean(false)
+    private val sinkRefusalLogged = AtomicBoolean(false)
 
     fun started(profile: Profile, definitions: Int, elapsed: Duration) {
         write(LogLevel.Info) {
@@ -157,7 +157,7 @@ internal class ContainerLog(
     }
 
     fun sinkFailed() {
-        val isFirst = isSinkFailureLogged.compareAndSet(expectedValue = false, newValue = true)
+        val isFirst = sinkRefusalLogged.compareAndSet(expectedValue = false, newValue = true)
         if (!isFirst) return
         write(LogLevel.Warn) {
             named()

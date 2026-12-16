@@ -24,8 +24,8 @@ import com.davils.knot.shutdown.shutdown
 import com.davils.kontext.core.ContainerName
 import com.davils.kontext.core.container
 import com.davils.kontext.core.error.ResolutionException
-import com.davils.kontext.core.module
 import com.davils.kontext.core.failure.fixture.RecordingFailureSink
+import com.davils.kontext.core.module
 import com.davils.kontext.core.shutdown.adopt
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec

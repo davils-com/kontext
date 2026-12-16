@@ -25,10 +25,10 @@ import com.davils.kollect.core.meterRegistry
 import com.davils.konfetti.core.eventBus
 import com.davils.kontext.core.Qualifier
 import com.davils.kontext.core.container
-import com.davils.kontext.core.module
 import com.davils.kontext.core.failure.fixture.QuietTracer
 import com.davils.kontext.core.failure.fixture.RecordingFailureSink
 import com.davils.kontext.core.failure.fixture.StuckFailureSink
+import com.davils.kontext.core.module
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
