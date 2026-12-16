@@ -92,7 +92,6 @@ kreate {
                 ":kontext-environment",
                 ":kontext-kaml",
                 ":kontext-krypt",
-                ":kontext-kheck",
                 ":kontext-testing",
                 ":kontext-benchmark",
             )

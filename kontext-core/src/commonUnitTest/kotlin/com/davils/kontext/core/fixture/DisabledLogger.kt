@@ -13,20 +13,27 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+package com.davils.kontext.core.fixture
 
-plugins {
-    id("kontext.kotlin-library")
-}
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.LoggerName
+import com.davils.kore.kheck.record.LogEvent
 
-kreate {
-    project {
-        description = "Binds kheck to Kontext: a logging as a single that reports on the time source and the " +
-            "event bus of the container and is flushed and closed with it, and loggers resolved by name."
+class DisabledLogger : Logger {
+    var checks: Long = 0L
+    var emitted: Long = 0L
+
+    override val name: LoggerName = LoggerName.ROOT
+
+    override fun isEnabled(level: LogLevel): Boolean {
+        checks += 1L
+        return false
     }
-}
 
-dependencies {
-    commonMainApi(project(":kontext-core"))
-    commonMainApi(libs.kore.kheck)
-    commonMainApi(libs.kheck.core)
+    override fun emit(level: LogLevel, event: LogEvent) {
+        emitted += 1L
+    }
+
+    override fun child(name: String): Logger = this
 }

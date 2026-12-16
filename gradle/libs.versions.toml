@@ -10,7 +10,6 @@ kollect = "3.0.0"
 knot = "4.0.0"
 kaml = "1.2.0"
 krypt = "2.0.0"
-kheck = "3.0.0"
 kontinuity = "3.0.0"
 konnect = "2.0.0"
 
@@ -40,7 +39,7 @@ tooling-lz4 = "1.16.0"
 # kore: the foundation; kore-testing is also added to every test suite by kontext.testing through findLibrary
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
-# kore-kheck: the logging API that kontext-kheck hands out
+# kore-kheck: the logging API through which kontext-core logs
 kore-kheck = { module = "com.davils:kore-kheck", version.ref = "kore" }
 
 # konfetti: the event bus of a container
@@ -66,9 +65,6 @@ kaml-core = { module = "com.davils:kaml-core", version.ref = "kaml" }
 
 # krypt: kontext-krypt
 krypt-core = { module = "com.davils:krypt-core", version.ref = "krypt" }
-
-# kheck: the logging engine that kontext-kheck declares
-kheck-core = { module = "com.davils:kheck-core", version.ref = "kheck" }
 
 # coroutines: the scopes, jobs and flows of a container
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }

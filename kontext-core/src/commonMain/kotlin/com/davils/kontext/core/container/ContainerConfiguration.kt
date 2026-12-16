@@ -44,6 +44,7 @@ import com.davils.kore.core.identity.generator.UuidGenerator
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.kore.kheck.Logger
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.TimeSource
 import com.davils.kontinuity.core.Environment as ResilienceEnvironment
@@ -104,6 +105,18 @@ public class ContainerConfiguration internal constructor(builder: ContainerBuild
      * @since 1.0.0
      */
     public val sink: ContainerSink? = builder.sink
+
+    /**
+     * The logger of the container, of the logging API of Kore, `Logger.None` unless set, which costs nothing. The
+     * container logs below it as `kontext.core`: started and closed containers, opened children and scopes, created
+     * instances, loaded and unloaded modules and failed resolutions, extensions, close functions and sinks. A record
+     * names the container, its profile, keys, qualifiers, scopes and modules, never a value, a property or a secret.
+     * A logger that throws is contained and counted as a rejected event; the container works as before. [com.davils.kontext.core.Resolver.logger]
+     * hands out its children. A child container logs to the logger of its parent unless set.
+     *
+     * @since 2.0.0
+     */
+    public val logger: Logger = builder.logger
 
     /**
      * Measures durations.

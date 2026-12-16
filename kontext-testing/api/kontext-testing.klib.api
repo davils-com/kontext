@@ -13,6 +13,25 @@ final class com.davils.kontext.testing/FailingContainerSink : com.davils.kontext
     final fun toString(): kotlin/String // com.davils.kontext.testing/FailingContainerSink.toString|toString(){}[0]
 }
 
+final class com.davils.kontext.testing/LoggedRecord { // com.davils.kontext.testing/LoggedRecord|null[0]
+    constructor <init>(com.davils.kore.kheck/LoggerName, com.davils.kore.kheck/LogLevel, com.davils.kore.kheck.record/LogEvent) // com.davils.kontext.testing/LoggedRecord.<init>|<init>(com.davils.kore.kheck.LoggerName;com.davils.kore.kheck.LogLevel;com.davils.kore.kheck.record.LogEvent){}[0]
+
+    final val event // com.davils.kontext.testing/LoggedRecord.event|{}event[0]
+        final fun <get-event>(): com.davils.kore.kheck.record/LogEvent // com.davils.kontext.testing/LoggedRecord.event.<get-event>|<get-event>(){}[0]
+    final val fields // com.davils.kontext.testing/LoggedRecord.fields|{}fields[0]
+        final fun <get-fields>(): kotlin.collections/Map<kotlin/String, com.davils.kore.kheck.record/LogValue> // com.davils.kontext.testing/LoggedRecord.fields.<get-fields>|<get-fields>(){}[0]
+    final val level // com.davils.kontext.testing/LoggedRecord.level|{}level[0]
+        final fun <get-level>(): com.davils.kore.kheck/LogLevel // com.davils.kontext.testing/LoggedRecord.level.<get-level>|<get-level>(){}[0]
+    final val logger // com.davils.kontext.testing/LoggedRecord.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/LoggerName // com.davils.kontext.testing/LoggedRecord.logger.<get-logger>|<get-logger>(){}[0]
+    final val message // com.davils.kontext.testing/LoggedRecord.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.davils.kontext.testing/LoggedRecord.message.<get-message>|<get-message>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontext.testing/LoggedRecord.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kontext.testing/LoggedRecord.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontext.testing/LoggedRecord.toString|toString(){}[0]
+}
+
 final class com.davils.kontext.testing/RecordingContainerSink : com.davils.kontext.core.observe/ContainerSink { // com.davils.kontext.testing/RecordingContainerSink|null[0]
     constructor <init>() // com.davils.kontext.testing/RecordingContainerSink.<init>|<init>(){}[0]
 
@@ -23,6 +42,20 @@ final class com.davils.kontext.testing/RecordingContainerSink : com.davils.konte
     final fun record(com.davils.kontext.core.observe/ContainerEvent) // com.davils.kontext.testing/RecordingContainerSink.record|record(com.davils.kontext.core.observe.ContainerEvent){}[0]
     final fun toString(): kotlin/String // com.davils.kontext.testing/RecordingContainerSink.toString|toString(){}[0]
     final inline fun <#A1: reified com.davils.kontext.core.observe/ContainerEvent> of(): kotlin.collections/List<#A1> // com.davils.kontext.testing/RecordingContainerSink.of|of(){0§<com.davils.kontext.core.observe.ContainerEvent>}[0]
+}
+
+final class com.davils.kontext.testing/RecordingLogger : com.davils.kore.kheck/Logger { // com.davils.kontext.testing/RecordingLogger|null[0]
+    constructor <init>() // com.davils.kontext.testing/RecordingLogger.<init>|<init>(){}[0]
+
+    final val name // com.davils.kontext.testing/RecordingLogger.name|{}name[0]
+        final fun <get-name>(): com.davils.kore.kheck/LoggerName // com.davils.kontext.testing/RecordingLogger.name.<get-name>|<get-name>(){}[0]
+    final val records // com.davils.kontext.testing/RecordingLogger.records|{}records[0]
+        final fun <get-records>(): kotlin.collections/List<com.davils.kontext.testing/LoggedRecord> // com.davils.kontext.testing/RecordingLogger.records.<get-records>|<get-records>(){}[0]
+
+    final fun child(kotlin/String): com.davils.kore.kheck/Logger // com.davils.kontext.testing/RecordingLogger.child|child(kotlin.String){}[0]
+    final fun emit(com.davils.kore.kheck/LogLevel, com.davils.kore.kheck.record/LogEvent) // com.davils.kontext.testing/RecordingLogger.emit|emit(com.davils.kore.kheck.LogLevel;com.davils.kore.kheck.record.LogEvent){}[0]
+    final fun isEnabled(com.davils.kore.kheck/LogLevel): kotlin/Boolean // com.davils.kontext.testing/RecordingLogger.isEnabled|isEnabled(com.davils.kore.kheck.LogLevel){}[0]
+    final fun toString(): kotlin/String // com.davils.kontext.testing/RecordingLogger.toString|toString(){}[0]
 }
 
 final class com.davils.kontext.testing/RecordingTextSink : com.davils.kontext.core.observe/TextSink { // com.davils.kontext.testing/RecordingTextSink|null[0]

@@ -57,6 +57,7 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
     }
     private val rejections = AtomicLong(0L)
     private val reentry: Reentry = platformReentry()
+    private val log: ContainerLog = ContainerLog(configuration.logger, container, reentry) { reject() }
 
     private val local: MutableSharedFlow<ContainerEvent> = MutableSharedFlow(
         extraBufferCapacity = EVENT_CAPACITY,
@@ -68,23 +69,28 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
     val events: SharedFlow<ContainerEvent> = local.asSharedFlow()
 
     fun modulesLoaded(modules: List<ModuleName>) {
+        log.modulesLoaded(modules)
         emit { ContainerEvent.ModulesLoaded(container, modules) }
     }
 
     fun modulesUnloaded(modules: List<ModuleName>) {
+        log.modulesUnloaded(modules)
         emit { ContainerEvent.ModulesUnloaded(container, modules) }
     }
 
     fun extensionFailed(extension: String, phase: String) {
+        log.extensionFailed(extension, phase)
         emit { ContainerEvent.ExtensionFailed(container = container, extension = extension, phase = phase) }
     }
 
     fun disposalFailed(key: DefinitionKey) {
+        log.disposalFailed(key)
         emit { ContainerEvent.DisposalFailed(container, key) }
     }
 
     fun started(definitions: Int, elapsed: Duration) {
         meters?.state(ContainerState.Running)
+        log.started(configuration.profile, definitions, elapsed)
         emit {
             ContainerEvent.Started(
                 container = container,
@@ -97,15 +103,18 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
 
     fun closing() {
         meters?.state(ContainerState.Closing)
+        log.closing()
     }
 
     fun closed(failures: Int, elapsed: Duration) {
         meters?.state(ContainerState.Closed)
+        log.closed(failures, elapsed)
         emit { ContainerEvent.Closed(container = container, failures = failures, elapsed = elapsed) }
     }
 
     fun childOpened(child: ContainerName, open: Int) {
         meters?.children(open)
+        log.childOpened(child)
         emit { ContainerEvent.ChildOpened(container, child) }
     }
 
@@ -115,16 +124,19 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
 
     fun scopeOpened(scope: ScopeKey, id: UuidV7, open: Int) {
         meters?.scopes(open)
+        log.scopeOpened(scope, id)
         emit { ContainerEvent.ScopeOpened(container = container, scope = scope, id = id) }
     }
 
     fun scopeClosed(scope: ScopeKey, id: UuidV7, failures: Int, open: Int) {
         meters?.scopes(open)
+        log.scopeClosed(scope, id, failures)
         emit { ContainerEvent.ScopeClosed(container = container, scope = scope, id = id, failures = failures) }
     }
 
     fun created(key: DefinitionKey, lifetime: Lifetime, elapsed: Duration) {
         meters?.created(lifetime, elapsed)
+        log.created(key, lifetime, elapsed)
         emit {
             ContainerEvent.InstanceCreated(
                 container = container,
@@ -137,6 +149,7 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
 
     fun failed(failure: ResolutionFailure) {
         meters?.failed(failure.reason)
+        log.resolutionFailed(failure)
         emit { ContainerEvent.ResolutionFailed(container, failure) }
     }
 
@@ -174,13 +187,16 @@ internal class ContainerTelemetry(val configuration: ContainerConfiguration) {
     private fun deliver(target: ContainerSink, event: ContainerEvent) {
         val delivered = reentry.outermost { isolated { target.record(event) } }
         val isDelivered = delivered?.isSuccess == true
-        if (!isDelivered) reject()
+        if (isDelivered) return
+        reject()
+        log.sinkFailed()
     }
 
     private fun publish(target: Topic<ContainerEvent>, event: ContainerEvent) {
         val result = target.offer(event)
         if (result is PublishResult.Published) return
         reject()
+        log.sinkFailed()
     }
 
     private fun reject() {

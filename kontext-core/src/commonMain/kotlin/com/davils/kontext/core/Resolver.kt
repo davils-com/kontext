@@ -21,6 +21,8 @@ import com.davils.kontext.core.internal.Properties
 import com.davils.kontext.core.parameter.Parameters
 import com.davils.kontext.core.property.PropertyKey
 import com.davils.kore.core.arguments.conversion.Converter
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.LoggerName
 import kotlin.reflect.KType
 import kotlin.reflect.typeOf
 import com.davils.kontinuity.core.Environment as ResilienceEnvironment
@@ -270,6 +272,32 @@ public abstract class Resolver internal constructor() {
      * @since 1.2.0
      */
     public fun resilience(): ResilienceEnvironment = configuration().resilience
+
+    /**
+     * Returns the logger of [name], a child of the logger of the container, such as `logger("app.payments")`; a
+     * container without a logger hands out `Logger.None`, which costs nothing.
+     *
+     * @param name the dotted name of the logger below the logger of the container, such as `app.payments`.
+     * @return the logger.
+     * @throws IllegalArgumentException if the logger of the container refuses [name], such as one that makes the name
+     *   of the child longer than the limit of Kore for a name.
+     * @since 2.0.0
+     */
+    public fun logger(name: String): Logger = configuration().logger.child(name)
+
+    /**
+     * Returns the logger named after [T], its qualified name as Kore names it, a child of the logger of the container.
+     *
+     * @param T the class that logs.
+     * @return the logger.
+     * @throws IllegalArgumentException if the logger of the container refuses the name of [T], such as one that makes
+     *   the name of the child longer than the limit of Kore for a name.
+     * @since 2.0.0
+     */
+    public inline fun <reified T : Any> logger(): Logger {
+        val name = LoggerName.of(T::class)
+        return logger(name.value)
+    }
 
     @PublishedApi
     internal abstract fun detached(): Resolver

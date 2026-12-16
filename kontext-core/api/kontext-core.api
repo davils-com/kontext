@@ -178,6 +178,7 @@ public final class com/davils/kontext/core/QualifierKt {
 
 public abstract class com/davils/kontext/core/Resolver {
 	public abstract fun detached ()Lcom/davils/kontext/core/Resolver;
+	public final fun logger (Ljava/lang/String;)Lcom/davils/kore/kheck/Logger;
 	public final fun property (Ljava/lang/String;)Ljava/lang/String;
 	public final fun property (Ljava/lang/String;Lcom/davils/kore/core/arguments/conversion/Converter;)Ljava/lang/Object;
 	public final fun property (Ljava/lang/String;Lcom/davils/kore/core/arguments/conversion/Converter;Ljava/lang/Object;)Ljava/lang/Object;
@@ -311,6 +312,7 @@ public final class com/davils/kontext/core/container/ContainerBuilder : com/davi
 	public final fun getCreationRetry ()Lcom/davils/kontinuity/retry/RetryConfig;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getIds ()Lcom/davils/kore/core/identity/generator/UuidGenerator;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getName-35NQdnY ()Ljava/lang/String;
 	public final fun getProfile-xuI1QKg ()Ljava/lang/String;
@@ -328,6 +330,7 @@ public final class com/davils/kontext/core/container/ContainerBuilder : com/davi
 	public final fun setCreationRetry (Lcom/davils/kontinuity/retry/RetryConfig;)V
 	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
 	public final fun setIds (Lcom/davils/kore/core/identity/generator/UuidGenerator;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
 	public final fun setName-jghbKhg (Ljava/lang/String;)V
 	public final fun setScopeLimit (I)V
@@ -351,6 +354,7 @@ public final class com/davils/kontext/core/container/ContainerConfiguration : co
 	public final fun getFallbacks ()Ljava/util/List;
 	public final fun getIds ()Lcom/davils/kore/core/identity/generator/UuidGenerator;
 	public final fun getLazyModules ()Ljava/util/List;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getModules ()Ljava/util/List;
 	public final fun getName-35NQdnY ()Ljava/lang/String;
