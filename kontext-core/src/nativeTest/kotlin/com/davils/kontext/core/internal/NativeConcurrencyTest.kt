@@ -85,12 +85,12 @@ class NativeConcurrencyTest : FunSpec({
         test("refuses a nested call of the same instance and allows another instance") {
             val first = platformReentry()
             val second = platformReentry()
-            val nested = first.outermost<Int> { first.outermost { WORKERS } ?: 0 }
-            val other = first.outermost<Int> { second.outermost { WORKERS } ?: 0 }
+            val nested = first.outermost { first.outermost { WORKERS } ?: 0 }
+            val other = first.outermost { second.outermost { WORKERS } ?: 0 }
             nested shouldBe 0
             other shouldBe WORKERS
-            second.outermost<Int> { second.outermost { WORKERS } ?: 0 } shouldBe 0
-            first.outermost<Int> { WORKERS } shouldBe WORKERS
+            second.outermost { second.outermost { WORKERS } ?: 0 } shouldBe 0
+            first.outermost { WORKERS } shouldBe WORKERS
         }
     }
 

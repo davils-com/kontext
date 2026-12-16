@@ -31,8 +31,8 @@ internal class StaticGraph(private val registry: Registry) {
         val dependencies = declaration.dependencies.orEmpty()
         checked += dependencies.size
         val found = dependencies.map { dependency -> dependency to find(declaration.owner, dependency) }
-        edges[declaration] = found.mapNotNull { (_, match) -> (match as? Match.Found)?.declaration }
-        return found.mapNotNull { (dependency, match) -> failureOf(declaration, dependency, match) }
+        edges[declaration] = found.mapNotNull { [_, match] -> (match as? Match.Found)?.declaration }
+        return found.mapNotNull { [dependency, match] -> failureOf(declaration, dependency, match) }
     }
 
     fun cycles(): List<ResolutionFailure> {

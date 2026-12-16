@@ -48,7 +48,7 @@ class ParametersTest : FunSpec({
     context("values") {
         test("are found by type, by position and by destructuring") {
             val parameters = parametersOf(NAME, COUNT)
-            val (name: String, count: Int) = parameters
+            val [name: String, count: Int] = parameters
 
             parameters.get<String>() shouldBe NAME
             parameters.get<Int>(index = 1) shouldBe COUNT

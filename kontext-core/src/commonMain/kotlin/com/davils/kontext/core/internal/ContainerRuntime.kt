@@ -274,7 +274,7 @@ internal class ContainerRuntime(val configuration: ContainerConfiguration) : Hos
     }
 
     suspend fun createEager(declarations: List<Declaration>) {
-        val (suspending, blocking) = declarations.partition { declaration ->
+        val [suspending, blocking] = declarations.partition { declaration ->
             declaration.production is Production.Async
         }
         blocking.forEach { declaration ->

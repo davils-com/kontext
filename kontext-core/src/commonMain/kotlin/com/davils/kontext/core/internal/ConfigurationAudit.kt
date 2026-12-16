@@ -36,7 +36,7 @@ internal fun auditOf(input: AuditInput): List<Finding> {
 private fun moduleFindings(input: AuditInput): List<Finding> {
     val byName = (input.modules + input.replacements).groupBy { module -> module.name }
     val duplicated = byName.filterValues { modules -> modules.size > 1 }
-    return duplicated.map { (name, modules) ->
+    return duplicated.map { [name, modules] ->
         Finding(ContainerViolationCodes.DUPLICATE_MODULE, "declares the module $name ${modules.size} times")
     }
 }
@@ -78,7 +78,7 @@ private fun duplicatesOf(declarations: List<Declaration>, isReplacement: Boolean
         declaration.keys.map { key -> Address(declaration.owner, key) to declaration }
     }
     val groups = bound.groupBy(keySelector = { pair -> pair.first }, valueTransform = { pair -> pair.second })
-    val conflicting = groups.filter { (address, group) -> hasConflict(address.key, group) }
+    val conflicting = groups.filter { [address, group] -> hasConflict(address.key, group) }
     return conflicting.keys.map { (owner, key) ->
         val message = "declares $key ${placeOf(owner)} more than once in one profile"
         Finding(code = ContainerViolationCodes.DUPLICATE_DEFINITION, message = message, isReplacement = isReplacement)
@@ -86,7 +86,7 @@ private fun duplicatesOf(declarations: List<Declaration>, isReplacement: Boolean
 }
 
 private fun hasConflict(key: DefinitionKey, group: List<Declaration>): Boolean =
-    group.withIndex().any { (index, declaration) ->
+    group.withIndex().any { [index, declaration] ->
         group.drop(index + 1).any { other -> collides(key = key, first = declaration, second = other) }
     }
 
@@ -101,7 +101,7 @@ private fun scopeFindings(scopes: List<ScopeDeclaration>): List<Finding> {
     val conflicting = distinct.filterValues { places -> places.size > 1 }.keys.map { key ->
         Finding(ContainerViolationCodes.CONFLICTING_SCOPE_NESTING, "declares the scope $key within different places")
     }
-    val unknown = distinct.flatMap { (key, places) ->
+    val unknown = distinct.flatMap { [key, places] ->
         val nested = places.filterNotNull()
         val undeclared = nested.filter { place -> place !in distinct }
         undeclared.map { place ->
@@ -149,8 +149,8 @@ private fun scopedShadow(
     ).map { place -> "the scope $place" to place }
     val places = enclosing + ("the container" to null)
     return declaration.keys.firstNotNullOfOrNull { key ->
-        val hidden = places.firstOrNull { (_, place) -> key in keysByOwner[place].orEmpty() }
-        hidden?.let { (name, _) -> shadowed(key = key, owner = owner, place = name) }
+        val hidden = places.firstOrNull { [_, place] -> key in keysByOwner[place].orEmpty() }
+        hidden?.let { [name, _] -> shadowed(key = key, owner = owner, place = name) }
     }
 }
 
