@@ -23,8 +23,8 @@ Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 ./gradlew check
 ```
 
-It compiles with warnings as errors, runs Detekt over the main and the test sources, the tests on the JVM and on
-Wasm, the integration tests on the JVM, coverage, the API check, the license header check, the changelog check,
+It compiles with warnings as errors, runs Detekt over the main and the test sources, the tests on the JVM, on Wasm and
+on the native target of the host, the integration tests on the JVM, coverage, the API check, the license header check, the changelog check,
 Trivy, the standards audit and the Kreate assurance gate. A pull request is only merged when it is green.
 
 ### Security first
@@ -36,8 +36,8 @@ closed. It ships with tests for every new failure path.
 
 ### The public API is a gate
 
-The `api` folder of every module records its binary API, for the JVM and, in the `.klib.api` file, for the Wasm
-target. A deliberate change is recorded with
+The `api` folder of every module records its binary API, for the JVM and, in the `.klib.api` file, for Wasm and the
+native targets. A deliberate change is recorded with
 `./gradlew kreateApiDump`, gets an entry in [CHANGELOG.md](CHANGELOG.md) and, when it breaks compatibility, waits for
 the next major version.
 
@@ -69,5 +69,5 @@ maintainers can push them. Before the tag, the version gets its section in [CHAN
 ## Commit Messages
 
 Conventional Commits in English with the module as scope, such as
-`feat(core): resolve lazily` or `fix(shutdown): unregister a closed container`. A breaking change is marked with `!` and a `BREAKING CHANGE:`
+`feat(core): resolve lazily` or `fix(core): unregister a closed container`. A breaking change is marked with `!` and a `BREAKING CHANGE:`
 footer.

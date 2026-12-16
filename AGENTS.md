@@ -1,23 +1,22 @@
 # AGENTS.md
 
 Binding rules for every agent and every person working in this repository. Kontext is the dependency injection of
-Davils applications: modules, profiles, scopes, child containers, verification and telemetry, for Kotlin on the JVM and
-on WebAssembly (`wasmJs`). It is built on [Kore](https://github.com/davils-com/kore), reports through
-[kollect](https://github.com/davils-com/kollect) and [konfetti](https://github.com/davils-com/konfetti), follows the
-rules of Kore and is published under the Apache License 2.0, with security first.
+Davils applications: modules, profiles, scopes, child containers, verification and telemetry, for Kotlin on the JVM, on
+WebAssembly (`wasmJs`) and on Kotlin/Native. It is built on [Kore](https://github.com/davils-com/kore), logs through
+the logging API of Kore (`kore-kheck`), reports through [kollect](https://github.com/davils-com/kollect) and
+[konfetti](https://github.com/davils-com/konfetti), binds containers to the shutdown and the failure handler of
+[Knot](https://github.com/davils-com/knot), follows the rules of Kore and is published under the Apache License 2.0,
+with security first.
 
 ## Repository
 
 | Module | Artifact | Purpose |
 |---|---|---|
-| `kontext-core` | `com.davils:kontext-core` | Modules and their DSL (lambda and constructor definitions, suspending definitions, variants, lazy modules), containers, scopes with ids and links, child containers, typed parameters, properties, dynamic loading, holders, components, extensions, fallbacks, retention, validation, verification, the sinks and the meters, spans, health and events of a container, the retry of suspending creations and the environment of kontinuity, network properties of Konnect, and Java interop on the JVM |
+| `kontext-core` | `com.davils:kontext-core` | Modules and their DSL (lambda and constructor definitions, suspending definitions, variants, lazy modules), containers, scopes with ids and links, child containers, typed parameters, properties, dynamic loading, holders, components, extensions, fallbacks, retention, validation, verification, the sinks and the meters, spans, health and events of a container, its logger and `Resolver.logger`, the retry of suspending creations and the environment of kontinuity, network properties of Konnect, `Shutdown.adopt` in `core.shutdown`, `ModuleBuilder.failures` and `Shutdown.adoptFailures` in `core.failure`, and Java interop on the JVM |
 | `kontext-environment` | `com.davils:kontext-environment` | A `PropertySource` over the environment variables of Knot |
-| `kontext-shutdown` | `com.davils:kontext-shutdown` | `Shutdown.adopt`, which closes a container in its phase of a shutdown of [Knot](https://github.com/davils-com/knot) |
 | `kontext-kaml` | `com.davils:kontext-kaml` | `YamlPropertySource` and `PropertiesBuilder.yaml`, properties from YAML text the application supplies, parsed by [kaml](https://github.com/davils-com/kaml) within its limits |
 | `kontext-krypt` | `com.davils:kontext-krypt` | `ModuleBuilder.cryptoEnvironment`, the environment of [krypt](https://github.com/davils-com/krypt) as a single with the telemetry of the container, and `Resolver.secret` and `secretOrNull`, properties read as a `SecretText` |
-| `kontext-kheck` | `com.davils:kontext-kheck` | `ModuleBuilder.logging`, a logging of [kheck](https://github.com/davils-com/kheck) on the time source and event bus of the container that is flushed and closed with it, and `Resolver.logger` |
-| `kontext-failure` | `com.davils:kontext-failure` | `ModuleBuilder.failures`, the failure handler of Knot as a single with the telemetry and the shutdown of the container, and `Shutdown.adoptFailures`, which drains it in a shutdown of Knot |
-| `kontext-testing` | `com.davils:kontext-testing` | `testContainer` with replaced modules, the test profiles and recording and failing sinks |
+| `kontext-testing` | `com.davils:kontext-testing` | `testContainer` with replaced modules, the test profiles, recording and failing sinks and `RecordingLogger` |
 | `kontext-bom` | `com.davils:kontext-bom` | The bill of materials of every module |
 | `kontext-benchmark` | - | JMH throughput benchmarks of resolution, never published |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kontext.kotlin-library` for the modules and `kontext.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
@@ -33,17 +32,26 @@ second version of something Kore has.
 
 Kontext offers what the dependency injection of kide (`kide-common-di`) offers, without a third-party engine and
 without anything of kide: the live and mock data modes of kide are the generic `Profile`s here, the logger of kide is
-the `ContainerSink`, and the shutdown binding lives in `kontext-shutdown`. Kontext never writes a file, a log or a
-standard stream; everything it reports goes to a sink, a meter registry, a tracer or an event bus of the caller.
+the `Logger` of `kore-kheck` the application sets, and the shutdown binding lives in `com.davils.kontext.core.shutdown`.
+Kontext never writes a file or a standard stream; everything it reports goes to the logger, a sink, a meter registry,
+a tracer or an event bus of the caller.
 
 ## Targets
 
-Every module is a Kotlin Multiplatform library with two targets, `jvm` and `wasmJs`. The Wasm tests run under Node.js.
+Every module is a Kotlin Multiplatform library with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`. The Wasm tests run under Node.js. Every host compiles the tests of all three native targets, but the tests
+of a native target run only on a host of its operating system; the Kotlin/Native toolchain is installed by Kreate
+through `kreateSettings.nativeToolchainRepository`.
 
 - Code lives in `src/commonMain/kotlin`. The only platform differences are what makes a container thread-safe:
   `platformGuard()` and `currentWorker()` in `Guard.kt`, a `ReentrantLock` with a condition and the current thread in
   `Guard.jvm.kt`, and `platformReentry()` in `Reentry.kt`, a thread-local flag in `Reentry.jvm.kt`; the Wasm actuals
-  do nothing, because there is one thread.
+  do nothing, because there is one thread. On Kotlin/Native `MonitorGuard` reenters for the thread that holds it and
+  waits on a `Monitor`, a pthread mutex and condition behind `platformMonitor()` in `Monitor.native.kt`, with its
+  `actual` in `Monitor.linux.kt`, `Monitor.macos.kt` and `Monitor.mingw.kt`, because the platform of each operating
+  system declares the types of pthread differently; the worker is a thread-local object and the reentry a
+  thread-local set. C interop uses only the platform libraries of Kotlin/Native, never a `cinterop` definition of its
+  own, behind a file-level `@file:OptIn(ExperimentalForeignApi::class)`.
 - A host never holds its lock while caller code runs: a single is claimed for one worker, created outside the lock
   and stored afterwards; another worker waits for the claim, and a worker that would wait on itself, directly or
   through other waiting workers, fails with `Circular`. A closing host is sealed before its close functions run and
@@ -128,8 +136,19 @@ Kontext is built so that a mistake of a caller fails closed.
   `ResolutionFailure`, a `DisposalFailure` or a rejected event, a fatal error is never swallowed, and only the
   cancellation of the calling coroutine itself passes on.
 - **Escape untrusted text exactly once, at the sink.** A refused name is shown through `SafeText` of Kore.
-- **No side effects of its own.** Kontext writes no file, no log and no standard stream; what it reports goes to the
-  `ContainerSink`, the meter registry, the tracer and the event bus the caller configures.
+- **No side effects of its own.** Kontext writes no file and no standard stream; what it reports goes to the
+  `Logger`, the `ContainerSink`, the meter registry, the tracer and the event bus the caller configures.
+- **Logging through kore-kheck only.** `kontext-core` logs to the `Logger` of its configuration, `Logger.None` by
+  default, and never depends on an implementation such as kheck, not even in tests; tests use `RecordingLogger` of
+  `kontext-testing` or a fixture.
+  - `ContainerLog` in `internal` is the only caller of the logger. Every call goes through the inline functions of
+    `kore-kheck` behind a check of the level inside `isolated { }`, so a disabled level builds no record and
+    allocates nothing; `LoggingCostTest` keeps it so. A logger that throws is contained and counted as a rejected
+    event, and the logger never runs under the lock of a host.
+  - Messages are constant sentences. A record names the container, its profile, keys, scopes, modules and counts,
+    never a value, a property, a parameter or a secret. A failing sink is logged once per container and only counted
+    afterwards.
+  - A new observation of the container gets its record and a test of its level, logger and fields.
 - **Hide what Java must not reach.** The runtime lives in `com.davils.kontext.core.internal`, which
   `module-info.java` does not export.
 - **Secure randomness only.** No `java.util.Random`, `kotlin.random.Random` or `ThreadLocalRandom`.
@@ -139,8 +158,9 @@ Kontext is built so that a mistake of a caller fails closed.
 - Kotest `FunSpec` only, Kotest assertions only, no mocking library; fakes live in a `fixture` package next to the
   tests that use them, or in `kontext-testing` when users need them too.
 - One `context` per behaviour or function; test names read as sentences.
-- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM and on Wasm, in the package of the code they test.
-  A test that needs the JVM lives in `src/jvmUnitTest/kotlin`; a test of common code stays common wherever it can.
+- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on the native target of the host, in
+  the package of the code they test. A test that needs the JVM lives in `src/jvmUnitTest/kotlin`, a test of native
+  threads in `src/nativeTest/kotlin`; a test of common code stays common wherever it can.
   `src/test` is rejected by the build.
 - Property tests with adversarial generators for every parser and every security invariant.
 - Every change ships with its tests; a fixed weakness ships with a test that would have caught it.
@@ -178,10 +198,11 @@ Kontext is built so that a mistake of a caller fails closed.
   `kontext.kotlin-library` composes them for a module and adds only the class paths the assurance gate reads;
   `kontext.root` composes them for the root project. A new concern gets a plugin of its own, never a block in a
   composing plugin.
-- Dependencies are declared in `gradle/libs.versions.toml`. `kontext-core` depends on `kore-core`, `kollect-core`, `konfetti-core`,
-  `kontinuity-retry` and `konnect-internet-protocol`, `kontext-environment` and `kontext-shutdown` on Knot,
-  `kontext-kaml` on kaml, `kontext-krypt` on `krypt-core`, `kontext-kheck` on `kheck-api` and `kheck-core`,
-  `kontext-failure` on `kontext-shutdown` and `knot-failure`, and the tests on `kore-testing`. kontinuity and Konnect
+- Dependencies are declared in `gradle/libs.versions.toml`. `kontext-core` depends on `kore-core`, `kore-kheck`,
+  `kollect-core`, `konfetti-core`, `kontinuity-retry`, `konnect-internet-protocol`, `knot-shutdown` and `knot-failure`,
+  `kontext-environment` on Knot, `kontext-kaml` on kaml, `kontext-krypt` on `krypt-core`, and the tests on
+  `kore-testing`. Logging comes from `kore-kheck`, the logging API of Kore, never from an implementation. Knot is an
+  API dependency of the core, never an optional module. kontinuity and Konnect
   are direct dependencies of the core, with safe defaults active, never an optional module. Libraries of JetBrains and of Davils may be added when they are needed; every other dependency
   needs the approval of a maintainer.
 - Only `repo.davils.com` serves `com.davils` and its subgroups, through `exclusiveContent`. Everything else comes
@@ -234,5 +255,5 @@ release of Kontext needs a released Kore.
 ## Git
 
 Work on `develop`, release from `main`. Conventional Commits in English with the module as scope, such as
-`feat(core): ...` or `fix(shutdown): ...`. Small commits, one concern each. Commit only when asked. No
+`feat(core): ...` or `fix(testing): ...`. Small commits, one concern each. Commit only when asked. No
 `Co-Authored-By` trailer and no other attribution to tools or AI assistants.

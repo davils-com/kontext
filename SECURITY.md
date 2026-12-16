@@ -19,7 +19,7 @@ or by email to development@davils.com.
 
 Please include:
 
-- the affected Kontext version, module and target (JVM or Wasm),
+- the affected Kontext version, module and target (JVM, Wasm or a native target),
 - a description of the impact — what an attacker gains,
 - the steps to reproduce it, ideally as a minimal Kotlin snippet or test,
 - any mitigation you are already aware of.
@@ -29,7 +29,7 @@ We acknowledge a report within three working days and agree on a disclosure date
 ## Scope
 
 Kontext is a library: it runs with the privileges of the application that uses it. It treats as untrusted the names
-a caller declares and what the factories, close functions, close handlers and sinks of the application do.
+a caller declares and what the factories, close functions, close handlers, sinks and the logger of the application do.
 
 The following are **in scope**:
 
@@ -40,15 +40,17 @@ The following are **in scope**:
 - a failing factory, close function or sink that stops a container from closing what it created, or that is
   swallowed when it is a fatal error or a cancellation,
 - a refused name that reaches a message unescaped, or a parameter or property value that reaches a message, an
-  event or a `toString`,
+  event, a log record or a `toString`,
+- a logger that throws and stops a container from resolving or closing, or a disabled level that builds a record,
 - a resolution that returns an instance of another type than its key, such as from a `ResolutionFallback`,
 - modules loaded or unloaded at runtime that leave the container in a state no validation would accept,
-- a file, a log line or a write to a standard stream made by Kontext itself.
+- a file or a write to a standard stream made by Kontext itself, or a log record to any logger but the one the
+  application set.
 
 The following are **not** vulnerabilities in Kontext:
 
-- a vulnerability in the JDK, Node.js, the Kotlin standard library, Kore, kollect, konfetti or Knot — report those to
-  the respective project,
+- a vulnerability in the JDK, Node.js, the platform libraries of Kotlin/Native, the Kotlin standard library, Kore,
+  kollect, konfetti or Knot — report those to the respective project,
 - what a factory, close function or sink of the application does with what it is given,
 - a deadlock between two singles that resolve each other on different threads, which is a cycle that
   `ResolutionFailure.Circular` reports on one thread.
@@ -58,7 +60,8 @@ The following are **not** vulnerabilities in Kontext:
 - On `wasmJs` a container holds no lock: WebAssembly runs one thread, so none is needed.
 - Two singles that resolve each other on two threads at once can wait for each other; on one thread the same graph
   fails with `ResolutionFailure.Circular`, which `verify` reports before the application starts.
-- A `ContainerSink` is called on the thread that resolves; a slow sink slows resolution down.
+- A `ContainerSink` and the `Logger` are called on the thread that resolves; a slow sink or logger slows resolution
+  down.
 - The `GlobalContainer` is process-wide state behind an opt-in; code that uses it shares the container with every
   other user in the process.
 - An instance replaced because its `Retention` expired is closed asynchronously; a holder that keeps it beyond the
@@ -72,7 +75,7 @@ own `gradle/verification-metadata.xml`. A release also carries a signed build pr
 GitHub Actions run that built it:
 
 ```bash
-gh attestation verify kontext-core-jvm-1.3.1.jar --repo davils-com/kontext --signer-repo davils-com/kotlin-workflow
+gh attestation verify kontext-core-jvm-2.0.0.jar --repo davils-com/kontext --signer-repo davils-com/kotlin-workflow
 ```
 
 Snapshots in `https://repo.davils.com/snapshots` are neither signed nor attested and are not meant for production.

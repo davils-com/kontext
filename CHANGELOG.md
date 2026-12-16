@@ -5,18 +5,41 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 1.3.1 - 2026-12-07
+## 2.0.0 - 2026-12-16
+
+### Added
+
+- **Kontext runs on Kotlin/Native.** Every library is built for `linuxX64`, `macosArm64` and `mingwX64` as well. A
+  host guards its singles with a pthread mutex and condition of the platform of each operating system, reentered by
+  the thread that holds it, and keeps the reentry of a sink or a logger per thread; `NativeConcurrencyTest` races the
+  guard, the reentry and a single on real threads.
+- **A container logs through the logging API of Kore.** `ContainerBuilder.logger` takes a `Logger` of `kore-kheck`,
+  `Logger.None` by default and inherited by a child. The container logs below `kontext.core`: started and closed
+  containers, children and scopes, created instances, loaded and unloaded modules and failed resolutions,
+  extensions, close functions and sinks, the last once per container. A record names the container, its profile,
+  keys, scopes and modules, never a value, a property or a secret. A disabled level builds no record and allocates
+  nothing, and a logger that throws is contained and counted as a rejected event. `Resolver.logger(name)` and
+  `logger<T>()` hand out children of that logger.
+- **`RecordingLogger` and `LoggedRecord` in `kontext-testing`**, for tests of what a container logs.
 
 ### Changed
 
-- **Kontext is built with Kotlin 2.5.0, Kreate 5.7.2 and the pipeline of kotlin-workflow 1.2.3**, pinned to its released
-  commit `b6ae92e7f0d4411b963b966f374ac6a230a1a260`, on Gradle 9.9.3. Every module is compiled with language version
-  2.5, which the progressive mode requires of the newest compiler, so a consumer needs a Kotlin compiler that reads the
-  metadata of Kotlin 2.5, and with API version 2.4, at which an exhaustive `when` keeps the fallback that the coverage
-  engine recognises instead of the `throwNoWhenBranchMatchedException` of API version 2.5. The Wasm tests run on Node.js
-  24.22.1, the version Kotlin 2.5.0 brings, verified against the `SHASUMS256.txt` of Node.js for every platform.
-- **Built on Kore 3.2.0, konfetti 2.0.0, kollect 2.0.0, Knot 3.0.0, kaml 1.1.2, krypt 1.2.1, kheck 2.0.0,
-  kontinuity 2.0.0 and Konnect 1.2.1**, with kotlinx-coroutines 1.11.0.
+- **Breaking: `kontext-kheck` is removed.** Kontext depends on the logging API of Kore alone, never on an
+  implementation; an application sets the logger of its container and backs it with kheck or another implementation
+  of `kore-kheck`. `ModuleBuilder.logging` and `DEFAULT_LOGGING_CLOSE_TIMEOUT` are gone, and `Resolver.logger` takes
+  no qualifier.
+- **Breaking: `kontext-shutdown` and `kontext-failure` are folded into `kontext-core`.** `Shutdown.adopt` and
+  `ContainerCloseException` live in `com.davils.kontext.core.shutdown`, `failures` and `Shutdown.adoptFailures` in
+  `com.davils.kontext.core.failure`, with the same phases, task names and timeouts. `kontext-core` depends on
+  `knot-shutdown` and `knot-failure` as an API.
+- **Built on Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0, kontinuity 3.0.0, Konnect 2.0.0, Knot 4.0.0, kaml 1.2.0 and
+  krypt 2.0.0**, with kotlinx-coroutines 1.11.0.
+- **Kontext is built with Kotlin 2.5.0, Kreate 5.12.0 and the pipeline of kotlin-workflow 2.1.1**, pinned to its
+  released commit `13f8e89a1673009488ddf12e8f926ecccc255b42`, on Gradle 9.9.4. The pipeline runs on Linux, Windows and
+  macOS and publishes from macOS, the only host that builds the klibs of every target. Every module is compiled with
+  language version 2.5, so a consumer needs a Kotlin compiler that reads the metadata of Kotlin 2.5, and with API
+  version 2.4, at which an exhaustive `when` keeps the fallback that the coverage engine recognises. The Wasm tests
+  run on Node.js 24.22.1, verified against the `SHASUMS256.txt` of Node.js for every platform.
 - **Foreign code that does not suspend runs through `isolated` of Kore.** Kore 3 removed `contained`. A factory, a
   close handler, a sink, a property source, a converter, a retention, a fallback, the tracer and the hooks and name of
   an extension still fail as before, but a `CancellationException` that such code throws is now contained as its
@@ -26,9 +49,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and hand its local repository to the `exclusiveContent` of `com.davils`, so a build that `kreateLocalPublish`
   installed replaces a released one while local mode is on. `gradle/verification-metadata.xml` admits such builds by
   the one trust rule for `-local-SNAPSHOT` versions, which the pipeline removes before every CI build.
-- **The code is free of the new warnings of Kotlin 2.5.0.** The telemetry counts a rejected event without an unused
-  result, and the tests keep the state their lambdas write in fixtures, because Kotlin 2.5.0 reports a local `var` of
-  a spec initializer as never written. The API of every module is unchanged from 1.3.0.
+- **The tool classpaths are raised past their known vulnerabilities.** Jackson is held at 2.23.1 and Guava at
+  33.8.0-jre, and lz4-java is substituted by `at.yawk.lz4:lz4-java` 1.16.0 on the classpaths of Detekt.
+- **The code follows Kotlin 2.5.0 and Detekt 2.0.0-alpha.8.** The telemetry counts a rejected event without an
+  unused result, the tests keep the state their lambdas write in fixtures, and the entries of a `when` with a block
+  are braced.
+
+### Migration
+
+- Drop `com.davils:kontext-kheck`, `kontext-shutdown` and `kontext-failure` from the dependencies; `kontext-core`
+  holds what the last two held.
+- Import `Shutdown.adopt` and `ContainerCloseException` from `com.davils.kontext.core.shutdown`, and `failures` and
+  `Shutdown.adoptFailures` from `com.davils.kontext.core.failure`.
+- Replace `logging { ... }` with `logger = ...` in the builder of the container, with a `Logger` of `kore-kheck` that
+  the application builds, such as the logging of kheck, and close that logging with the application. Import
+  `Logger` and its functions from `com.davils.kore.kheck`.
+- An application that uses Kontext moves to Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0, kontinuity 3.0.0,
+  Konnect 2.0.0, Knot 4.0.0 and a Kotlin compiler that reads the metadata of Kotlin 2.5.
 
 ## 1.3.0 - 2026-11-27
 

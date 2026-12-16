@@ -1,27 +1,27 @@
 # Kontext
 
-Kontext is the dependency injection of Davils applications for Kotlin on the JVM and on WebAssembly (`wasmJs`). It
+Kontext is the dependency injection of Davils applications for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on
+Kotlin/Native. It
 works without reflection, code generation, an annotation processor or a global container by default, and leaves out
 the usual weaknesses of dependency injection: errors only at runtime, silent overrides, erased generics, untyped
-parameters, stack overflows on cycles, leaking scopes, and no suspending creation. It writes no file and no log
-of its own, reports through sinks, [kollect](https://github.com/davils-com/kollect) and
-[konfetti](https://github.com/davils-com/konfetti), is built on [Kore](https://github.com/davils-com/kore) and is
-published under the [Apache License 2.0](LICENSE).
+parameters, stack overflows on cycles, leaking scopes, and no suspending creation. It writes no file of its own, logs
+only to the logger of the logging API of [Kore](https://github.com/davils-com/kore) that the application sets,
+reports through sinks, [kollect](https://github.com/davils-com/kollect) and
+[konfetti](https://github.com/davils-com/konfetti), is built on Kore and is published under the
+[Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
 |---|---|---|
-| `kontext-core` | `com.davils:kontext-core` | Modules, containers, scopes, child containers, profiles, parameters, properties, coroutines, verification, telemetry, Java interop |
-| `kontext-environment` | `com.davils:kontext-environment` | Properties from the environment variables of [Knot](https://github.com/davils-com/knot) |
-| `kontext-shutdown` | `com.davils:kontext-shutdown` | Closing a container in its phase of a shutdown of Knot |
+| `kontext-core` | `com.davils:kontext-core` | Modules, containers, scopes, child containers, profiles, parameters, properties, coroutines, verification, telemetry, logging, the shutdown and the failure handler of [Knot](https://github.com/davils-com/knot), Java interop |
+| `kontext-environment` | `com.davils:kontext-environment` | Properties from the environment variables of Knot |
 | `kontext-kaml` | `com.davils:kontext-kaml` | Properties from YAML text the application supplies, parsed by [kaml](https://github.com/davils-com/kaml) |
 | `kontext-krypt` | `com.davils:kontext-krypt` | The environment of [krypt](https://github.com/davils-com/krypt) as a single and properties read as secrets |
-| `kontext-kheck` | `com.davils:kontext-kheck` | A logging of [kheck](https://github.com/davils-com/kheck) closed with the container, and its loggers by name |
-| `kontext-failure` | `com.davils:kontext-failure` | The failure handler of Knot as a single, drained in a shutdown of Knot next to the container |
-| `kontext-testing` | `com.davils:kontext-testing` | Test containers, declared fakes, recording and failing sinks |
+| `kontext-testing` | `com.davils:kontext-testing` | Test containers, declared fakes, recording and failing sinks, a recording logger |
 | `kontext-bom` | `com.davils:kontext-bom` | The bill of materials of every module |
 
-Every published module is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.5 or newer. On
-the JVM it requires JDK 25 and is a named Java module, such as `com.davils.kontext.core`.
+Every published module is a Kotlin Multiplatform library for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`, written for Kotlin 2.5 or newer. On the JVM it requires JDK 25 and is a named Java module, such as
+`com.davils.kontext.core`.
 
 ## Installation
 
@@ -43,7 +43,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kontext-bom:1.3.1"))
+    implementation(platform("com.davils:kontext-bom:2.0.0"))
     implementation("com.davils:kontext-core")
     testImplementation("com.davils:kontext-testing")
 }
@@ -146,6 +146,25 @@ Meters (`kontext.instances`, `kontext.instance.creation`, `kontext.resolution.fa
 `kontext.children.open`, `kontext.events.rejected`, `kontext.container.state`), the spans `kontext.start` and
 `kontext.close`, events on `ContainerEvent.TOPIC` and the container as a `HealthIndicator` complete the telemetry.
 
+## Logging
+
+```kotlin
+val container = container {
+    logger = loggerOfTheApplication
+    modules(app)
+}
+val log = container.logger("app.payments")
+```
+
+`logger` takes a `Logger` of `kore-kheck`, the logging API of Kore that an implementation such as
+[kheck](https://github.com/davils-com/kheck) provides; without one the container logs to `Logger.None`, which costs
+nothing. The container logs below `kontext.core`: started and closed containers, children and scopes, created
+instances, loaded and unloaded modules and failed resolutions, extensions, close functions and sinks. A record names
+the container, its profile, keys, scopes and modules, never a value, a property or a secret. A disabled level builds
+no record, and a logger that throws is contained and counted as a rejected event. `logger(name)` and `logger<T>()`
+hand out children of that logger to the definitions, and `RecordingLogger` of `kontext-testing` keeps what a container
+logs in a test.
+
 ## Verification
 
 ```kotlin
@@ -174,24 +193,23 @@ JavaModules.close(container);
 val platform = module("app.platform") {
     single { shutdown(applicationScope) }
     cryptoEnvironment { policy = CryptoPolicy.Cnsa2 }
-    logging { console { } }
     failures { sinks { sink("disk", diskSink) } }
     single { Database(property("db.url"), secret("db.password")) }
 }
 
 shutdown.adoptFailures(container)
 shutdown.adopt(container)
-val log = container.logger("app.payments")
 ```
+
+- **Shutdown:** `Shutdown.adopt` of `com.davils.kontext.core.shutdown` closes a container in its phase of a shutdown
+  of Knot.
 
 - **`kontext-krypt`:** `cryptoEnvironment` declares the `Environment` of krypt with the tracer, the meters and the
   event bus of the container; `secret` and `secretOrNull` read a property as a `SecretText` that never shows its
   value.
-- **`kontext-kheck`:** `logging` declares a `Logging` on the time source and the event bus of the container, which
-  the container flushes and closes within a timeout; `logger(name)` and `logger<T>()` resolve its loggers.
-- **`kontext-failure`:** `failures` declares the `FailureHandler` of Knot with the telemetry of the container and the
-  `Shutdown` it declares as the target of a fatal failure; `Shutdown.adoptFailures` drains it in the drain phase,
-  next to `Shutdown.adopt` of `kontext-shutdown`.
+- **Failures:** `failures` of `com.davils.kontext.core.failure` declares the `FailureHandler` of Knot with the
+  telemetry of the container and the `Shutdown` it declares as the target of a fatal failure;
+  `Shutdown.adoptFailures` drains it in the drain phase, next to `Shutdown.adopt`.
 
 ## Benchmarks
 
