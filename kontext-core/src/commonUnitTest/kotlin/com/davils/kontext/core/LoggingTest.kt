@@ -32,6 +32,7 @@ import com.davils.kontext.testing.RecordingLogger
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.Logger
 import com.davils.kore.kheck.LoggerName
+import com.davils.kore.kheck.record.LogEvent
 import com.davils.kore.kheck.record.LogValue
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -181,6 +182,29 @@ class LoggingTest : FunSpec({
 
             child.logger("app").name shouldBe LoggerName("app")
             logger.records.count { record -> record.text("container") == CHILD } shouldBe 1
+            container.close()
+        }
+    }
+
+    context("a logger that resolves from its own container") {
+        test("is not called again while it runs on the same thread") {
+            val recording = RecordingLogger()
+            val owner = arrayOfNulls<Container>(1)
+            val reentering = object : Logger by recording {
+                override fun emit(level: LogLevel, event: LogEvent) {
+                    recording.emit(level, event)
+                    owner[0]?.let { container -> shouldThrow<ResolutionException> { container.get<Int>() } }
+                }
+
+                override fun child(name: String): Logger = this
+            }
+            val container = containerOf(app) { logger = reentering }
+            owner[0] = container
+
+            shouldThrow<ResolutionException> { container.get<Int>() }
+
+            recording.records.count { record -> record.message == FAILED } shouldBe 1
+            container.rejectedEvents shouldBe 0L
             container.close()
         }
     }
