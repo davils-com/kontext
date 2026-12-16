@@ -12,7 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Kontext runs on Kotlin/Native.** Every library is built for `linuxX64`, `macosArm64` and `mingwX64` as well. A
   host guards its singles with a pthread mutex and condition of the platform of each operating system, reentered by
   the thread that holds it, and keeps the reentry of a sink or a logger per thread; `NativeConcurrencyTest` races the
-  guard, the reentry and a single on real threads.
+  guard, the reentry and a single on real threads. A resolution at `ContainerLimits.MAX_RESOLUTION_DEPTH` needs up
+  to 1.25 MiB of stack in a debug binary, more than Windows reserves for the main thread of an executable, so the
+  test binary of `mingwX64` reserves 8 MiB, as Linux and macOS give their main thread; SECURITY.md names the stack
+  such a chain needs.
 - **A container logs through the logging API of Kore.** `ContainerBuilder.logger` takes a `Logger` of `kore-kheck`,
   `Logger.None` by default and inherited by a child. The container logs below `kontext.core`: started and closed
   containers, children and scopes, created instances, loaded and unloaded modules and failed resolutions,

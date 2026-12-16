@@ -58,6 +58,14 @@ The following are **not** vulnerabilities in Kontext:
 ## Known Limitations
 
 - On `wasmJs` a container holds no lock: WebAssembly runs one thread, so none is needed.
+- On Kotlin/Native a resolution at `ContainerLimits.MAX_RESOLUTION_DEPTH` needs up to 1.25 MiB of stack in a debug
+  binary. Linux and macOS give the main thread 8 MiB, but Windows reserves 1 MiB for the main thread of an
+  executable, so an application on `mingwX64` that resolves chains that deep links its executable with a larger stack
+  (`-Wl,--stack`) or resolves on a thread with more stack.
+- On Kotlin/Native a resolution at `ContainerLimits.MAX_RESOLUTION_DEPTH` needs up to 1.25 MiB of stack in a debug
+  binary. Linux and macOS give the main thread 8 MiB, but Windows reserves 1 MiB for the main thread of an
+  executable, so an application on `mingwX64` that resolves chains that deep links its executable with a larger stack
+  (`-Wl,--stack`) or resolves on a thread with more stack.
 - Two singles that resolve each other on two threads at once can wait for each other; on one thread the same graph
   fails with `ResolutionFailure.Circular`, which `verify` reports before the application starts.
 - A `ContainerSink` and the `Logger` are called on the thread that resolves; a slow sink or logger slows resolution

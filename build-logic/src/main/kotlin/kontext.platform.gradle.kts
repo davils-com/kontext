@@ -17,11 +17,17 @@
 import com.davils.kreate.platform.NativeTarget
 import com.davils.kreate.platform.WebEnvironment
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+import org.jetbrains.kotlin.konan.target.KonanTarget
 
 plugins {
     id("kontext.base")
 }
+
+val windowsTestStack: String = "-Wl,--stack,${8 * 1024 * 1024}"
 
 val kontextModuleName: String = "com.davils.kontext.${name.removePrefix("kontext-").replace("-", "")}"
 
@@ -56,6 +62,15 @@ pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
                     native = setOf(NativeTarget.LINUX_X64, NativeTarget.MACOS_ARM64, NativeTarget.MINGW_X64)
                 }
             }
+        }
+    }
+}
+
+plugins.withId("org.jetbrains.kotlin.multiplatform") {
+    extensions.configure<KotlinMultiplatformExtension> {
+        targets.withType<KotlinNativeTarget>().configureEach {
+            if (konanTarget != KonanTarget.MINGW_X64) return@configureEach
+            binaries.withType<TestExecutable>().configureEach { linkerOpts(windowsTestStack) }
         }
     }
 }

@@ -172,7 +172,9 @@ Kontext is built so that a mistake of a caller fails closed.
   added to the unit tests through the configurations that Kreate creates late. Detekt, Kover, Kotest, Trivy, the
   compiler and publishing are configured only in `build-logic`, through Kreate.
 - `build-logic` holds no Kotlin classes, no tasks of its own and no Gradle API calls beyond reading the version
-  catalog. What Kreate cannot express yet is added to Kreate, never programmed here.
+  catalog, the substitution of `org.lz4:lz4-java` by `at.yawk.lz4:lz4-java` on the classpaths of Detekt and the
+  8 MiB of stack the test binary of `mingwX64` reserves, as in kaml and kxml, which Kreate cannot express. Anything
+  else Kreate cannot express yet is added to Kreate, never programmed here.
 - Every plugin in `build-logic` configures one Kreate concern and applies `kontext.base`:
 
   | Plugin | Configures |
