@@ -26,46 +26,39 @@ check:
     clean-tasks:
       - ":kontext-core:clean"
       - ":kontext-environment:clean"
-      - ":kontext-shutdown:clean"
       - ":kontext-kaml:clean"
       - ":kontext-krypt:clean"
-      - ":kontext-kheck:clean"
-      - ":kontext-failure:clean"
       - ":kontext-testing:clean"
     tasks:
       - ":kontext-core:jvmJar"
       - ":kontext-environment:jvmJar"
-      - ":kontext-shutdown:jvmJar"
       - ":kontext-kaml:jvmJar"
       - ":kontext-krypt:jvmJar"
-      - ":kontext-kheck:jvmJar"
-      - ":kontext-failure:jvmJar"
       - ":kontext-testing:jvmJar"
     artifacts:
       - "kontext-core/build/libs/*.jar"
       - "kontext-environment/build/libs/*.jar"
-      - "kontext-shutdown/build/libs/*.jar"
       - "kontext-kaml/build/libs/*.jar"
       - "kontext-krypt/build/libs/*.jar"
-      - "kontext-kheck/build/libs/*.jar"
-      - "kontext-failure/build/libs/*.jar"
       - "kontext-testing/build/libs/*.jar"
 
 policy:
-  # A container locks on the JVM only, so develop, main and a tag run on Windows too.
+  # A container locks with the platform of each operating system, so develop, main and a tag run on Windows and on
+  # macOS too, the only host whose tests reach the macosArm64 target. On develop and main kotlin-workflow makes macOS an
+  # optional runner, which runs only the tests of its own platform and holds nothing up; a tag needs it.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
 
 security:
   gradle:
@@ -73,16 +66,15 @@ security:
   dependency-submission:
     enabled: false
 
+# A macOS host builds the klibs of every target.
 publish:
+  runs-on: macos-latest
   build-tasks: [assemble]
   tasks:
     - ":kontext-core:publishAllPublicationsToDavilsRepository"
     - ":kontext-environment:publishAllPublicationsToDavilsRepository"
-    - ":kontext-shutdown:publishAllPublicationsToDavilsRepository"
     - ":kontext-kaml:publishAllPublicationsToDavilsRepository"
     - ":kontext-krypt:publishAllPublicationsToDavilsRepository"
-    - ":kontext-kheck:publishAllPublicationsToDavilsRepository"
-    - ":kontext-failure:publishAllPublicationsToDavilsRepository"
     - ":kontext-testing:publishAllPublicationsToDavilsRepository"
     - ":kontext-bom:publishAllPublicationsToDavilsRepository"
 
@@ -101,6 +93,15 @@ release:
       - path: com/davils/kontext-core-wasm-js
         artifact: kontext-core-wasm-js
         task: ":kontext-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontext-core-linuxx64
+        artifact: kontext-core-linuxx64
+        task: ":kontext-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontext-core-macosarm64
+        artifact: kontext-core-macosarm64
+        task: ":kontext-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontext-core-mingwx64
+        artifact: kontext-core-mingwx64
+        task: ":kontext-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontext-core
         artifact: kontext-core
         task: ":kontext-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -110,24 +111,33 @@ release:
       - path: com/davils/kontext-environment-wasm-js
         artifact: kontext-environment-wasm-js
         task: ":kontext-environment:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontext-environment-linuxx64
+        artifact: kontext-environment-linuxx64
+        task: ":kontext-environment:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontext-environment-macosarm64
+        artifact: kontext-environment-macosarm64
+        task: ":kontext-environment:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontext-environment-mingwx64
+        artifact: kontext-environment-mingwx64
+        task: ":kontext-environment:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontext-environment
         artifact: kontext-environment
         task: ":kontext-environment:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/kontext-shutdown-jvm
-        artifact: kontext-shutdown-jvm
-        task: ":kontext-shutdown:publishJvmPublicationToDavilsRepository"
-      - path: com/davils/kontext-shutdown-wasm-js
-        artifact: kontext-shutdown-wasm-js
-        task: ":kontext-shutdown:publishWasmJsPublicationToDavilsRepository"
-      - path: com/davils/kontext-shutdown
-        artifact: kontext-shutdown
-        task: ":kontext-shutdown:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kontext-kaml-jvm
         artifact: kontext-kaml-jvm
         task: ":kontext-kaml:publishJvmPublicationToDavilsRepository"
       - path: com/davils/kontext-kaml-wasm-js
         artifact: kontext-kaml-wasm-js
         task: ":kontext-kaml:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontext-kaml-linuxx64
+        artifact: kontext-kaml-linuxx64
+        task: ":kontext-kaml:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontext-kaml-macosarm64
+        artifact: kontext-kaml-macosarm64
+        task: ":kontext-kaml:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontext-kaml-mingwx64
+        artifact: kontext-kaml-mingwx64
+        task: ":kontext-kaml:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontext-kaml
         artifact: kontext-kaml
         task: ":kontext-kaml:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -137,33 +147,33 @@ release:
       - path: com/davils/kontext-krypt-wasm-js
         artifact: kontext-krypt-wasm-js
         task: ":kontext-krypt:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontext-krypt-linuxx64
+        artifact: kontext-krypt-linuxx64
+        task: ":kontext-krypt:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontext-krypt-macosarm64
+        artifact: kontext-krypt-macosarm64
+        task: ":kontext-krypt:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontext-krypt-mingwx64
+        artifact: kontext-krypt-mingwx64
+        task: ":kontext-krypt:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontext-krypt
         artifact: kontext-krypt
         task: ":kontext-krypt:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/kontext-kheck-jvm
-        artifact: kontext-kheck-jvm
-        task: ":kontext-kheck:publishJvmPublicationToDavilsRepository"
-      - path: com/davils/kontext-kheck-wasm-js
-        artifact: kontext-kheck-wasm-js
-        task: ":kontext-kheck:publishWasmJsPublicationToDavilsRepository"
-      - path: com/davils/kontext-kheck
-        artifact: kontext-kheck
-        task: ":kontext-kheck:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/kontext-failure-jvm
-        artifact: kontext-failure-jvm
-        task: ":kontext-failure:publishJvmPublicationToDavilsRepository"
-      - path: com/davils/kontext-failure-wasm-js
-        artifact: kontext-failure-wasm-js
-        task: ":kontext-failure:publishWasmJsPublicationToDavilsRepository"
-      - path: com/davils/kontext-failure
-        artifact: kontext-failure
-        task: ":kontext-failure:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kontext-testing-jvm
         artifact: kontext-testing-jvm
         task: ":kontext-testing:publishJvmPublicationToDavilsRepository"
       - path: com/davils/kontext-testing-wasm-js
         artifact: kontext-testing-wasm-js
         task: ":kontext-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontext-testing-linuxx64
+        artifact: kontext-testing-linuxx64
+        task: ":kontext-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontext-testing-macosarm64
+        artifact: kontext-testing-macosarm64
+        task: ":kontext-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontext-testing-mingwx64
+        artifact: kontext-testing-mingwx64
+        task: ":kontext-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontext-testing
         artifact: kontext-testing
         task: ":kontext-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -176,16 +186,10 @@ release:
       - "kontext-core/build/libs/*.klib"
       - "kontext-environment/build/libs/*.jar"
       - "kontext-environment/build/libs/*.klib"
-      - "kontext-shutdown/build/libs/*.jar"
       - "kontext-kaml/build/libs/*.jar"
-      - "kontext-shutdown/build/libs/*.klib"
       - "kontext-kaml/build/libs/*.klib"
       - "kontext-krypt/build/libs/*.jar"
       - "kontext-krypt/build/libs/*.klib"
-      - "kontext-kheck/build/libs/*.jar"
-      - "kontext-kheck/build/libs/*.klib"
-      - "kontext-failure/build/libs/*.jar"
-      - "kontext-failure/build/libs/*.klib"
       - "kontext-testing/build/libs/*.jar"
       - "kontext-testing/build/libs/*.klib"
   github-release:
