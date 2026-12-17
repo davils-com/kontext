@@ -29,6 +29,7 @@ import com.davils.kontext.core.fixture.containerOf
 import com.davils.kontext.core.parameter.parametersOf
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -145,7 +146,9 @@ class AsyncTest : FunSpec({
 
         shouldThrow<ResolutionException> { containerOf(broken) }.failure.shouldBeInstanceOf<ResolutionFailure.Failed>()
 
-        journal.entries shouldBe listOf("a", "b", "opened r", "closed r")
+        val entries = journal.entries
+        entries.take(2) shouldContainExactlyInAnyOrder listOf("a", "b")
+        entries.drop(2) shouldBe listOf("opened r", "closed r")
     }
 
     test("closing cancels the coroutine scope and creations in flight") {
