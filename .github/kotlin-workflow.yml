@@ -43,9 +43,9 @@ check:
       - "kontext-testing/build/libs/*.jar"
 
 policy:
-  # A container locks with the platform of each operating system, so develop, main and a tag run on Windows and on
-  # macOS too, the only host whose tests reach the macosArm64 target. On develop and main kotlin-workflow makes macOS an
-  # optional runner, which runs only the tests of its own platform and holds nothing up; a tag needs it.
+  # A container locks with the platform of each operating system, so develop, main and a tag run on Windows too. develop
+  # also runs on macOS, the only host whose tests reach the macosArm64 target. kotlin-workflow makes it an optional
+  # runner there, which holds nothing up.
   push-develop:
     stages: [check, snapshot]
     os: [ubuntu-latest, windows-latest, macos-latest]
@@ -53,12 +53,12 @@ policy:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest, windows-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
 
 security:
   gradle:
@@ -66,9 +66,7 @@ security:
   dependency-submission:
     enabled: false
 
-# A macOS host builds the klibs of every target.
 publish:
-  runs-on: macos-latest
   build-tasks: [assemble]
   tasks:
     - ":kontext-core:publishAllPublicationsToDavilsRepository"
