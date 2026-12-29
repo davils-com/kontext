@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.1 - 2026-12-29
+
+### Changed
+
+- **Kontext builds on Kore 3.5.0, konfetti 2.1.2, kollect 3.1.0, kontinuity 3.1.0, Konnect 2.3.0, Knot 4.0.1, kaml 1.3.0,
+  krypt 2.1.1, Kreate 5.12.2 and the pipeline of kotlin-workflow 2.2.0.** The API of Kontext is unchanged.
+- A build of main and a release no longer wait for a macOS runner, and every target is published from Linux. develop still tests on macOS when a runner is free.
+
+### Fixed
+
+- **`kontext-bom` manages the `-jvm` artifact of every module**, such as `com.davils:kontext-core-jvm`, so a Maven build that
+  imports it needs no version of its own for them.
+
 ## 2.0.0 - 2026-12-17
 
 ### Added
