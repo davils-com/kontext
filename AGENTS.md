@@ -17,7 +17,7 @@ with security first.
 | `kontext-kaml` | `com.davils:kontext-kaml` | `YamlPropertySource` and `PropertiesBuilder.yaml`, properties from YAML text the application supplies, parsed by [kaml](https://github.com/davils-com/kaml) within its limits |
 | `kontext-krypt` | `com.davils:kontext-krypt` | `ModuleBuilder.cryptoEnvironment`, the environment of [krypt](https://github.com/davils-com/krypt) as a single with the telemetry of the container, and `Resolver.secret` and `secretOrNull`, properties read as a `SecretText` |
 | `kontext-testing` | `com.davils:kontext-testing` | `testContainer` with replaced modules, the test profiles, recording and failing sinks and `RecordingLogger` |
-| `kontext-bom` | `com.davils:kontext-bom` | The bill of materials of every module |
+| `kontext-bom` | `com.davils:kontext-bom` | The bill of materials of every module and of its `-jvm` artifact for Maven; `kontextBomCheck` compares the POM with the modules |
 | `kontext-benchmark` | - | JMH throughput benchmarks of resolution, never published |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kontext.kotlin-library` for the modules and `kontext.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
@@ -173,8 +173,8 @@ Kontext is built so that a mistake of a caller fails closed.
   compiler and publishing are configured only in `build-logic`, through Kreate.
 - `build-logic` holds no Kotlin classes, no tasks of its own and no Gradle API calls beyond reading the version
   catalog, the substitution of `org.lz4:lz4-java` by `at.yawk.lz4:lz4-java` on the classpaths of Detekt and the
-  8 MiB of stack the test binary of `mingwX64` reserves, as in kaml and kxml, which Kreate cannot express. Anything
-  else Kreate cannot express yet is added to Kreate, never programmed here.
+  8 MiB of stack the test binary of `mingwX64` reserves, as in kaml and kxml, which Kreate cannot express, and
+  `BomCheck`, the task behind `kontextBomCheck`. Anything else Kreate cannot express yet is added to Kreate, never programmed here.
 - Every plugin in `build-logic` configures one Kreate concern and applies `kontext.base`:
 
   | Plugin | Configures |

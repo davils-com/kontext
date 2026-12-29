@@ -43,10 +43,41 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kontext-bom:2.0.0"))
+    implementation(platform("com.davils:kontext-bom:2.0.1"))
     implementation("com.davils:kontext-core")
     testImplementation("com.davils:kontext-testing")
 }
+```
+
+A Maven build imports the BOM, which manages the JVM artifact of every module:
+
+```xml
+<!-- pom.xml -->
+<repositories>
+    <repository>
+        <id>davils</id>
+        <url>https://repo.davils.com/releases</url>
+    </repository>
+</repositories>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.davils</groupId>
+            <artifactId>kontext-bom</artifactId>
+            <version>2.0.1</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>com.davils</groupId>
+        <artifactId>kontext-core-jvm</artifactId>
+    </dependency>
+</dependencies>
 ```
 
 ## Modules and containers
